@@ -1,212 +1,744 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live TV Portal</title>
-    
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <style>
-        body {
-            background-color: #121212;
-            color: #ffffff;
-        }
-        .navbar {
-            background-color: #1f1f1f !important;
-            border-bottom: 1px solid #333;
-        }
-        .video-container {
-            width: 100%;
-            background: #000;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            aspect-ratio: 16/9;
-            position: relative;
-        }
-        video {
-            width: 100%;
-            height: 100%;
-            outline: none;
-        }
-        .channel-list {
-            height: calc(100vh - 180px);
-            overflow-y: auto;
-        }
-        .channel-list::-webkit-scrollbar {
-            width: 8px;
-        }
-        .channel-list::-webkit-scrollbar-thumb {
-            background-color: #444;
-            border-radius: 4px;
-        }
-        .channel-card {
-            background-color: #1f1f1f;
-            border: 1px solid #333;
-            transition: transform 0.2s, background-color 0.2s;
-            cursor: pointer;
-        }
-        .channel-card:hover, .channel-card.active {
-            background-color: #2c2c2c;
-            border-color: #0d6efd;
-            transform: translateY(-2px);
-        }
-        .channel-logo {
-            width: 50px;
-            height: 50px;
-            object-fit: contain;
-            background: #fff;
-            border-radius: 4px;
-            padding: 2px;
-        }
-        .category-badge {
-            font-size: 0.75rem;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiveTV — Premium Streaming</title>
+<link href="https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js" rel="preload" as="script">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.15);
+    --accent: #7c5cfc;
+    --accent2: #a78bfa;
+    --accent-glow: rgba(124,92,252,0.25);
+    --text: #f0f0f8;
+    --text-muted: #6e6e8a;
+    --text-dim: #3a3a52;
+    --live-red: #ef4444;
+    --gold: #f59e0b;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 60px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-logo .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--accent); }
+    50% { opacity: 0.6; box-shadow: 0 0 20px var(--accent); }
+  }
+
+  .nav-logo span { color: var(--accent2); }
+
+  .nav-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--gold);
+    border: 1px solid rgba(245,158,11,0.4);
+    border-radius: 4px;
+    padding: 2px 6px;
+    text-transform: uppercase;
+  }
+
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+
+  .live-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--live-red);
+    animation: livepulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes livepulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 0;
+    height: calc(100vh - 60px);
+    overflow: hidden;
+  }
+
+  /* MAIN PLAYER AREA */
+  .player-area {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-right: 1px solid var(--border);
+  }
+
+  .player-wrap {
+    flex: 0 0 auto;
+    background: #000;
+    position: relative;
+  }
+
+  .player-wrap::before {
+    content: '';
+    display: block;
+    padding-top: 56.25%;
+  }
+
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    outline: none;
+  }
+
+  .player-overlay {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .tag-live {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--live-red);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 3px 10px 3px 7px;
+    border-radius: 4px;
+  }
+
+  .tag-hd {
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.85);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .channel-meta {
+    flex: 0 0 auto;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .channel-meta-inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .channel-thumb {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    object-fit: contain;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+
+  .channel-info { flex: 1; min-width: 0; }
+
+  .channel-name {
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.3px;
+  }
+
+  .channel-group {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .channel-group span {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent2);
+  }
+
+  /* CATEGORY SCROLL AREA */
+  .cat-scroll-area {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .cat-filters {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 8px;
+    padding: 16px 24px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  .cat-filters::-webkit-scrollbar { display: none; }
+
+  .cat-btn {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+
+  .cat-btn:hover {
+    border-color: var(--border-hover);
+    color: var(--text);
+  }
+
+  .cat-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 12px var(--accent-glow);
+  }
+
+  /* CHANNEL GRID IN PLAYER */
+  .channel-grid-wrap {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 16px 24px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface2) transparent;
+  }
+
+  .channel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+
+  .channel-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .channel-tile:hover {
+    border-color: var(--border-hover);
+    background: var(--surface2);
+    transform: translateY(-2px);
+  }
+
+  .channel-tile.active {
+    border-color: var(--accent);
+    background: rgba(124,92,252,0.08);
+  }
+
+  .channel-tile.active::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--accent);
+    pointer-events: none;
+  }
+
+  .tile-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    object-fit: contain;
+    background: rgba(255,255,255,0.06);
+    padding: 4px;
+    margin-bottom: 10px;
+  }
+
+  .tile-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tile-group {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tile-playing {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: none;
+  }
+
+  .tile-playing svg {
+    width: 16px;
+    height: 16px;
+    fill: var(--accent);
+  }
+
+  .channel-tile.active .tile-playing { display: block; }
+
+  /* SIDEBAR */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .sidebar-header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .sidebar-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    opacity: 0.4;
+  }
+
+  .search-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px 9px 34px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-input::placeholder { color: var(--text-dim); }
+  .search-input:focus { border-color: var(--accent); }
+
+  .channel-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface2) transparent;
+  }
+
+  .channel-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-left: 2px solid transparent;
+  }
+
+  .channel-row:hover { background: var(--surface2); }
+
+  .channel-row.active {
+    background: rgba(124,92,252,0.06);
+    border-left-color: var(--accent);
+  }
+
+  .row-num {
+    font-size: 11px;
+    color: var(--text-dim);
+    width: 18px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .row-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    object-fit: contain;
+    background: rgba(255,255,255,0.05);
+    padding: 3px;
+    flex-shrink: 0;
+  }
+
+  .row-info { flex: 1; min-width: 0; }
+
+  .row-name {
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text);
+  }
+
+  .row-group {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .row-active-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .channel-row.active .row-active-icon { display: flex; }
+
+  .row-active-icon svg {
+    width: 10px;
+    height: 10px;
+    fill: #fff;
+  }
+
+  /* STATUS BAR FOOTER */
+  .sidebar-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .channel-count {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .quality-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--accent2);
+    background: rgba(124,92,252,0.12);
+    border: 1px solid rgba(124,92,252,0.2);
+    border-radius: 4px;
+    padding: 2px 6px;
+  }
+
+  /* Error state */
+  .error-msg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    gap: 8px;
+    font-size: 13px;
+    display: none;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .layout {
+      grid-template-columns: 1fr;
+      height: auto;
+      overflow: visible;
+    }
+    .player-area {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .cat-scroll-area {
+      max-height: 300px;
+    }
+    .sidebar {
+      max-height: 50vh;
+    }
+  }
+</style>
 </head>
 <body>
 
-    <nav class="navbar navbar-dark sticky-top">
-        <div class="container-fluid">
-            <span class="navbar-brand mb-0 h1 fw-bold text-primary">Live<span class="text-white">TV</span></span>
+<nav>
+  <div class="nav-logo">
+    <div class="dot"></div>
+    Live<span>TV</span>
+  </div>
+  <div class="nav-right">
+    <div class="live-indicator">
+      <div class="live-dot"></div>
+      Streaming
+    </div>
+    <div class="nav-badge">Premium</div>
+  </div>
+</nav>
+
+<div class="layout">
+
+  <!-- Left: Player + channel grid -->
+  <div class="player-area">
+    <div class="player-wrap">
+      <video id="tv-player" controls autoplay playsinline></video>
+      <div class="player-overlay">
+        <div class="tag-live">
+          <svg width="7" height="7" viewBox="0 0 7 7" fill="currentColor"><circle cx="3.5" cy="3.5" r="3.5"/></svg>
+          LIVE
         </div>
-    </nav>
-
-    <div class="container-fluid mt-3">
-        <div class="row">
-            <div class="col-lg-8 mb-4">
-                <div class="video-container">
-                    <video id="tv-player" controls autoplay></video>
-                </div>
-                <div class="mt-3">
-                    <h3 id="current-channel-name" class="fw-bold">Select a Channel</h3>
-                    <p id="current-channel-category" class="text-muted">Loading streams...</p>
-                </div>
-            </div>
-
-            <div class="col-lg-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="mb-0">Channels</h5>
-                </div>
-                
-                <div class="mb-3 d-flex flex-wrap gap-2" id="category-filters">
-                    </div>
-
-                <div class="channel-list pe-2" id="channel-container">
-                    </div>
-            </div>
-        </div>
+        <div class="tag-hd" id="quality-tag">HD</div>
+      </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <div class="channel-meta">
+      <div class="channel-meta-inner">
+        <img id="current-logo" class="channel-thumb" src="" alt="">
+        <div class="channel-info">
+          <div class="channel-name" id="current-name">Select a channel</div>
+          <div class="channel-group"><span id="current-group">–</span></div>
+        </div>
+      </div>
+    </div>
 
-    <script>
-        // Formatted channel data from your M3U list
-        const channels = [
-            { id: 1, name: "Speed Sports 1", group: "Sports", logo: "https://s3.aynaott.com/storage/06f5b193bfa4d31310ee934eb3c2222e", url: "https://linear-599.frequency.stream/dist/stirr/599/hls/master/playlist.m3u8" },
-            { id: 2, name: "BTV Chattogram (480p)", group: "General", logo: "https://ui-avatars.com/api/?name=BTV&background=0D8ABC&color=fff", url: "https://tvsen6.aynaott.com/btvctg/index.m3u8" },
-            { id: 3, name: "PTV Sports HD", group: "FIFA World Cup 2026", logo: "https://ui-avatars.com/api/?name=PTV&background=0D8ABC&color=fff", url: "https://tvsen5.aynaott.com/PtvSports/tracks-v1a1/mono.ts.m3u8" },
-            { id: 4, name: "T Sports HD", group: "FIFA World Cup 2026", logo: "https://ui-avatars.com/api/?name=TS&background=0D8ABC&color=fff", url: "http://103.151.61.12/T-Sports.kutta/video.m3u8" },
-            { id: 5, name: "Somoy TV", group: "FIFA World Cup 2026", logo: "https://ui-avatars.com/api/?name=STV&background=0D8ABC&color=fff", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1702/output/1702-audio_113322_eng=113200-video=2202800.m3u8" },
-            { id: 6, name: "A Sports HD", group: "Cricket", logo: "https://ui-avatars.com/api/?name=AS&background=0D8ABC&color=fff", url: "https://tvsen6.aynaott.com/asports/tracks-v1a1/mono.ts.m3u8" },
-            { id: 7, name: "Bein Sports 1", group: "Football", logo: "https://ui-avatars.com/api/?name=Bein&background=0D8ABC&color=fff", url: "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg02873-kravemedia-mtrspt1-distrotv/playlist.m3u8" },
-            { id: 8, name: "Ekattor HD 71", group: "Bangladeshi", logo: "https://ui-avatars.com/api/?name=71&background=0D8ABC&color=fff", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1705/output/1705-audio_113352_eng=113200-video=1692000.m3u8" },
-            { id: 9, name: "Independent TV (1080p)", group: "General", logo: "https://ui-avatars.com/api/?name=IND&background=0D8ABC&color=fff", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1704/output/1704.m3u8" }
-        ];
+    <div class="cat-scroll-area">
+      <div class="cat-filters" id="cat-filters"></div>
+      <div class="channel-grid-wrap">
+        <div class="channel-grid" id="channel-grid"></div>
+      </div>
+    </div>
+  </div>
 
-        const videoElement = document.getElementById('tv-player');
-        const channelContainer = document.getElementById('channel-container');
-        const categoryFilters = document.getElementById('category-filters');
-        let hls;
+  <!-- Right: Sidebar list -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">All Channels</div>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="7" cy="7" r="5"/><path d="M10.5 10.5 13 13"/>
+        </svg>
+        <input class="search-input" id="search" type="text" placeholder="Search channels…">
+      </div>
+    </div>
+    <div class="channel-list" id="channel-list"></div>
+    <div class="sidebar-footer">
+      <span class="channel-count" id="ch-count">9 channels</span>
+      <span class="quality-badge">HLS Stream</span>
+    </div>
+  </div>
 
-        // Extract unique categories (changed 'Unknown' to 'General' in data for better UX)
-        const categories = ["All", ...new Set(channels.map(c => c.group))];
+</div>
 
-        // Initialize App
-        function init() {
-            renderCategories();
-            renderChannels('All');
-            // Autoplay the first channel
-            if(channels.length > 0) playChannel(channels[0]);
-        }
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<script>
+const channels = [
+  { id:1, name:"Speed Sports 1", group:"Sports", logo:"https://s3.aynaott.com/storage/06f5b193bfa4d31310ee934eb3c2222e", url:"https://linear-599.frequency.stream/dist/stirr/599/hls/master/playlist.m3u8" },
+  { id:2, name:"BTV Chattogram", group:"General", logo:"https://ui-avatars.com/api/?name=BTV&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://tvsen6.aynaott.com/btvctg/index.m3u8" },
+  { id:3, name:"PTV Sports HD", group:"FIFA World Cup 2026", logo:"https://ui-avatars.com/api/?name=PTV&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://tvsen5.aynaott.com/PtvSports/tracks-v1a1/mono.ts.m3u8" },
+  { id:4, name:"T Sports HD", group:"FIFA World Cup 2026", logo:"https://ui-avatars.com/api/?name=TS&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"http://103.151.61.12/T-Sports.kutta/video.m3u8" },
+  { id:5, name:"Somoy TV", group:"FIFA World Cup 2026", logo:"https://ui-avatars.com/api/?name=STV&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://owrcovcrpy.gpcdn.net/bpk-tv/1702/output/1702-audio_113322_eng=113200-video=2202800.m3u8" },
+  { id:6, name:"A Sports HD", group:"Cricket", logo:"https://ui-avatars.com/api/?name=AS&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://tvsen6.aynaott.com/asports/tracks-v1a1/mono.ts.m3u8" },
+  { id:7, name:"Bein Sports 1", group:"Football", logo:"https://ui-avatars.com/api/?name=B1&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg02873-kravemedia-mtrspt1-distrotv/playlist.m3u8" },
+  { id:8, name:"Ekattor HD 71", group:"Bangladeshi", logo:"https://ui-avatars.com/api/?name=71&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://owrcovcrpy.gpcdn.net/bpk-tv/1705/output/1705-audio_113352_eng=113200-video=1692000.m3u8" },
+  { id:9, name:"Independent TV", group:"General", logo:"https://ui-avatars.com/api/?name=IND&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://owrcovcrpy.gpcdn.net/bpk-tv/1704/output/1704.m3u8" }
+];
 
-        // Render Category Buttons
-        function renderCategories() {
-            categories.forEach(category => {
-                const btn = document.createElement('button');
-                btn.className = 'btn btn-sm btn-outline-primary rounded-pill';
-                if(category === 'All') btn.classList.add('active');
-                btn.textContent = category;
-                btn.onclick = (e) => {
-                    // Handle active state
-                    document.querySelectorAll('#category-filters button').forEach(b => b.classList.remove('active'));
-                    e.target.classList.add('active');
-                    renderChannels(category);
-                };
-                categoryFilters.appendChild(btn);
-            });
-        }
+const videoEl = document.getElementById('tv-player');
+const catFilters = document.getElementById('cat-filters');
+const channelGrid = document.getElementById('channel-grid');
+const channelListEl = document.getElementById('channel-list');
+const searchEl = document.getElementById('search');
+let hls, activeId = null, activeFilter = 'All';
 
-        // Render Channel List based on Category
-        function renderChannels(filterCategory) {
-            channelContainer.innerHTML = '';
-            const filteredChannels = filterCategory === 'All' 
-                ? channels 
-                : channels.filter(c => c.group === filterCategory);
+const categories = ['All', ...new Set(channels.map(c => c.group))];
 
-            filteredChannels.forEach(channel => {
-                const card = document.createElement('div');
-                card.className = 'card channel-card mb-2 text-white';
-                card.innerHTML = `
-                    <div class="card-body p-2 d-flex align-items-center">
-                        <img src="${channel.logo}" alt="${channel.name}" class="channel-logo me-3">
-                        <div>
-                            <h6 class="mb-0 fw-bold">${channel.name}</h6>
-                            <span class="badge bg-secondary category-badge mt-1">${channel.group}</span>
-                        </div>
-                    </div>
-                `;
-                card.onclick = () => playChannel(channel, card);
-                channelContainer.appendChild(card);
-            });
-        }
+function playChannel(ch) {
+  activeId = ch.id;
+  document.getElementById('current-name').textContent = ch.name;
+  document.getElementById('current-group').textContent = ch.group;
+  document.getElementById('current-logo').src = ch.logo;
+  document.getElementById('current-logo').alt = ch.name;
 
-        // Play Video using HLS.js
-        function playChannel(channel, cardElement = null) {
-            // Update UI text
-            document.getElementById('current-channel-name').textContent = channel.name;
-            document.getElementById('current-channel-category').textContent = `Category: ${channel.group}`;
+  document.querySelectorAll('.channel-tile, .channel-row').forEach(el => {
+    el.classList.toggle('active', parseInt(el.dataset.id) === ch.id);
+  });
 
-            // Highlight active card
-            if (cardElement) {
-                document.querySelectorAll('.channel-card').forEach(c => c.classList.remove('active'));
-                cardElement.classList.add('active');
-            }
+  if (Hls.isSupported()) {
+    if (hls) hls.destroy();
+    hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+    hls.loadSource(ch.url);
+    hls.attachMedia(videoEl);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => videoEl.play().catch(() => {}));
+  } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+    videoEl.src = ch.url;
+    videoEl.play().catch(() => {});
+  }
+}
 
-            // HLS Streaming Logic
-            if (Hls.isSupported()) {
-                if (hls) hls.destroy(); // Destroy previous instance
-                hls = new Hls();
-                hls.loadSource(channel.url);
-                hls.attachMedia(videoElement);
-                hls.on(Hls.Events.MANIFEST_PARSED, function() {
-                    videoElement.play().catch(e => console.log("Autoplay prevented:", e));
-                });
-            } else if (videoElement.canPlayType('application/vnd.apple.mpegurl')) {
-                // Native support (Safari)
-                videoElement.src = channel.url;
-                videoElement.addEventListener('loadedmetadata', function() {
-                    videoElement.play();
-                });
-            } else {
-                alert("Your browser does not support playing this video stream.");
-            }
-        }
+function renderCategories() {
+  catFilters.innerHTML = '';
+  categories.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (cat === activeFilter ? ' active' : '');
+    btn.textContent = cat;
+    btn.onclick = () => {
+      activeFilter = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderGrid();
+    };
+    catFilters.appendChild(btn);
+  });
+}
 
-        // Run application
-        init();
-    </script>
+function renderGrid() {
+  const filtered = activeFilter === 'All' ? channels : channels.filter(c => c.group === activeFilter);
+  channelGrid.innerHTML = '';
+  filtered.forEach(ch => {
+    const tile = document.createElement('div');
+    tile.className = 'channel-tile' + (ch.id === activeId ? ' active' : '');
+    tile.dataset.id = ch.id;
+    tile.innerHTML = `
+      <img class="tile-logo" src="${ch.logo}" alt="${ch.name}">
+      <div class="tile-name">${ch.name}</div>
+      <div class="tile-group">${ch.group}</div>
+      <div class="tile-playing">
+        <svg viewBox="0 0 16 16"><path d="M3 2.5l10 5.5-10 5.5z"/></svg>
+      </div>`;
+    tile.onclick = () => playChannel(ch);
+    channelGrid.appendChild(tile);
+  });
+}
+
+function renderList(query = '') {
+  const q = query.toLowerCase();
+  const filtered = channels.filter(c =>
+    c.name.toLowerCase().includes(q) || c.group.toLowerCase().includes(q)
+  );
+  channelListEl.innerHTML = '';
+  document.getElementById('ch-count').textContent = filtered.length + ' channel' + (filtered.length !== 1 ? 's' : '');
+  filtered.forEach((ch, i) => {
+    const row = document.createElement('div');
+    row.className = 'channel-row' + (ch.id === activeId ? ' active' : '');
+    row.dataset.id = ch.id;
+    row.innerHTML = `
+      <span class="row-num">${i + 1}</span>
+      <img class="row-logo" src="${ch.logo}" alt="${ch.name}">
+      <div class="row-info">
+        <div class="row-name">${ch.name}</div>
+        <div class="row-group">${ch.group}</div>
+      </div>
+      <div class="row-active-icon">
+        <svg viewBox="0 0 10 10"><path d="M2 1.5l6 3.5-6 3.5z"/></svg>
+      </div>`;
+    row.onclick = () => { playChannel(ch); renderList(searchEl.value); };
+    channelListEl.appendChild(row);
+  });
+}
+
+searchEl.addEventListener('input', e => renderList(e.target.value));
+
+renderCategories();
+renderGrid();
+renderList();
+if (channels.length) playChannel(channels[0]);
+</script>
 </body>
 </html>
