@@ -3,35 +3,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LiveTV — Premium Streaming</title>
-<link href="https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js" rel="preload" as="script">
+<title>LiveTV Pro — Premium Streaming</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
-    --bg: #0a0a0f;
-    --surface: #12121a;
-    --surface2: #1a1a26;
-    --border: rgba(255,255,255,0.07);
-    --border-hover: rgba(255,255,255,0.15);
+    --bg: #050508;
+    --bg-elev: #0b0b12;
+    --surface: #11111b;
+    --surface2: #181825;
+    --surface3: #1f1f2e;
+    --border: rgba(255,255,255,0.06);
+    --border-hover: rgba(255,255,255,0.14);
     --accent: #7c5cfc;
     --accent2: #a78bfa;
-    --accent-glow: rgba(124,92,252,0.25);
-    --text: #f0f0f8;
-    --text-muted: #6e6e8a;
-    --text-dim: #3a3a52;
+    --accent-glow: rgba(124,92,252,0.35);
+    --accent-grad: linear-gradient(135deg, #7c5cfc 0%, #a78bfa 50%, #c4b5fd 100%);
+    --text: #f5f5ff;
+    --text-muted: #8a8aa3;
+    --text-dim: #525268;
     --live-red: #ef4444;
-    --gold: #f59e0b;
-    --radius: 12px;
-    --radius-sm: 8px;
+    --gold: #fbbf24;
+    --success: #10b981;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow-xl: 0 20px 60px rgba(0,0,0,0.6);
+    --shadow-glow: 0 0 40px rgba(124,92,252,0.15);
   }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(800px circle at 10% 0%, rgba(124,92,252,0.12), transparent 40%),
+      radial-gradient(600px circle at 90% 20%, rgba(167,139,250,0.08), transparent 40%),
+      radial-gradient(400px circle at 50% 100%, rgba(124,92,252,0.06), transparent 40%);
+    pointer-events: none;
+    z-index: 0;
   }
 
   /* NAV */
@@ -42,558 +61,577 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 24px;
-    height: 60px;
-    background: rgba(10,10,15,0.85);
-    backdrop-filter: blur(20px);
+    padding: 0 28px;
+    height: 68px;
+    background: rgba(5,5,8,0.8);
+    backdrop-filter: blur(24px) saturate(180%);
     border-bottom: 1px solid var(--border);
   }
-
+  .nav-left { display: flex; align-items: center; gap: 20px; }
   .nav-logo {
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--accent-grad);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 20px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.2);
+    position: relative;
+  }
+  .logo-mark::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 10px;
+    background: var(--accent-grad);
+    filter: blur(12px);
+    opacity: 0.5;
+    z-index: -1;
+  }
+  .logo-mark svg { width: 18px; height: 18px; fill: white; }
+  .nav-logo span { background: var(--accent-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+  .nav-badge {
     display: flex;
     align-items: center;
     gap: 6px;
-  }
-
-  .nav-logo .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 12px var(--accent);
-    animation: pulse 2s ease-in-out infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--accent); }
-    50% { opacity: 0.6; box-shadow: 0 0 20px var(--accent); }
-  }
-
-  .nav-logo span { color: var(--accent2); }
-
-  .nav-badge {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    color: var(--gold);
-    border: 1px solid rgba(245,158,11,0.4);
-    border-radius: 4px;
-    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #000;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    border-radius: 20px;
+    padding: 5px 10px 5px 8px;
     text-transform: uppercase;
+    box-shadow: 0 2px 10px rgba(251,191,36,0.3);
   }
 
-  .nav-right { display: flex; align-items: center; gap: 16px; }
-
+  .nav-right { display: flex; align-items: center; gap: 20px; }
   .live-indicator {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     font-size: 12px;
     font-weight: 500;
     color: var(--text-muted);
+    padding: 6px 12px;
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.15);
+    border-radius: 20px;
   }
-
   .live-dot {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--live-red);
+    box-shadow: 0 0 10px var(--live-red);
     animation: livepulse 1.5s ease-in-out infinite;
   }
-
-  @keyframes livepulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-  }
+  @keyframes livepulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.1)} }
 
   /* LAYOUT */
   .layout {
+    position: relative;
+    z-index: 1;
     display: grid;
-    grid-template-columns: 1fr 340px;
+    grid-template-columns: 1fr 380px;
     gap: 0;
-    height: calc(100vh - 60px);
+    height: calc(100vh - 68px);
     overflow: hidden;
   }
 
-  /* MAIN PLAYER AREA */
+  /* PLAYER AREA */
   .player-area {
     display: flex;
     flex-direction: column;
     overflow: hidden;
     border-right: 1px solid var(--border);
+    background: var(--bg-elev);
   }
-
   .player-wrap {
     flex: 0 0 auto;
     background: #000;
     position: relative;
+    overflow: hidden;
   }
-
-  .player-wrap::before {
-    content: '';
-    display: block;
-    padding-top: 56.25%;
-  }
-
+  .player-wrap::before { content: ''; display: block; padding-top: 56.25%; }
   video {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     outline: none;
+    background: #000;
   }
 
   .player-overlay {
     position: absolute;
-    top: 16px;
-    left: 16px;
+    top: 0; left: 0; right: 0;
+    padding: 20px;
     display: flex;
-    gap: 8px;
-    align-items: center;
+    justify-content: space-between;
+    align-items: flex-start;
+    background: linear-gradient(180deg, rgba(0,0,0,0.7) 0%, transparent 100%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
   }
-
-  .tag-live {
+  .player-wrap:hover .player-overlay { opacity: 1; }
+  .player-tags { display: flex; gap: 8px; }
+  .tag {
     display: flex;
     align-items: center;
     gap: 5px;
-    background: var(--live-red);
-    color: #fff;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.5px;
-    padding: 3px 10px 3px 7px;
-    border-radius: 4px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    backdrop-filter: blur(12px);
   }
+  .tag-live { background: rgba(239,68,68,0.95); color: #fff; box-shadow: 0 2px 8px rgba(239,68,68,0.4); }
+  .tag-hd { background: rgba(0,0,0,0.7); border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.9); }
+  .tag-4k { background: var(--accent-grad); color: #fff; box-shadow: 0 2px 8px var(--accent-glow); }
 
-  .tag-hd {
-    background: rgba(0,0,0,0.6);
-    border: 1px solid rgba(255,255,255,0.2);
-    color: rgba(255,255,255,0.85);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    padding: 3px 8px;
-    border-radius: 4px;
+  .player-controls-mini {
+    display: flex;
+    gap: 8px;
+    pointer-events: all;
   }
+  .mini-btn {
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    background: rgba(0,0,0,0.7);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    backdrop-filter: blur(12px);
+  }
+  .mini-btn:hover { background: rgba(0,0,0,0.9); border-color: var(--accent); transform: translateY(-1px); }
+  .mini-btn svg { width: 14px; height: 14px; fill: white; opacity: 0.9; }
 
+  /* CHANNEL META - PREMIUM */
   .channel-meta {
     flex: 0 0 auto;
-    padding: 20px 24px;
+    padding: 22px 28px;
     border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--surface) 0%, rgba(17,17,27,0.5) 100%);
   }
-
-  .channel-meta-inner {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
+  .channel-meta-inner { display: flex; align-items: center; gap: 18px; }
+  .channel-thumb-wrap { position: relative; }
   .channel-thumb {
-    width: 52px;
-    height: 52px;
-    border-radius: 10px;
+    width: 64px; height: 64px;
+    border-radius: 14px;
     background: var(--surface2);
     border: 1px solid var(--border);
     object-fit: contain;
-    padding: 4px;
+    padding: 8px;
     flex-shrink: 0;
+    box-shadow: var(--shadow-xl);
   }
-
+  .channel-thumb-glow {
+    position: absolute;
+    inset: -4px;
+    border-radius: 16px;
+    background: var(--accent-grad);
+    filter: blur(16px);
+    opacity: 0.2;
+    z-index: -1;
+  }
   .channel-info { flex: 1; min-width: 0; }
-
   .channel-name {
-    font-size: 18px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    letter-spacing: -0.3px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
-
+  .channel-verified {
+    width: 20px; height: 20px;
+    background: var(--accent-grad);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    box-shadow: 0 2px 8px var(--accent-glow);
+  }
+  .channel-verified svg { width: 12px; height: 12px; fill: white; }
+  .channel-meta-row {
+    display: flex; align-items: center; gap: 12px;
+    margin-top: 6px;
+  }
   .channel-group {
-    font-size: 13px;
-    color: var(--text-muted);
-    margin-top: 3px;
-  }
-
-  .channel-group span {
-    display: inline-block;
-    background: var(--surface2);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface3);
     border: 1px solid var(--border);
     border-radius: 20px;
-    padding: 2px 10px;
-    font-size: 11px;
+    padding: 4px 12px;
+    font-size: 12px;
     font-weight: 500;
     color: var(--accent2);
   }
-
-  /* CATEGORY SCROLL AREA */
-  .cat-scroll-area {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+  .channel-stats {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 12px; color: var(--text-muted);
   }
+  .stat { display: flex; align-items: center; gap: 4px; }
+  .stat-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--success); }
 
+  .meta-actions { display: flex; gap: 8px; margin-left: auto; }
+  .action-btn {
+    height: 36px;
+    padding: 0 14px;
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 13px; font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .action-btn:hover { background: var(--surface3); border-color: var(--border-hover); transform: translateY(-1px); }
+  .action-btn.primary {
+    background: var(--accent-grad);
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 4px 16px var(--accent-glow);
+  }
+  .action-btn svg { width: 16px; height: 16px; }
+
+  /* CATEGORY & GRID */
+  .cat-scroll-area { flex: 1 1 auto; display: flex; flex-direction: column; overflow: hidden; }
   .cat-filters {
     flex: 0 0 auto;
-    display: flex;
-    gap: 8px;
-    padding: 16px 24px;
+    display: flex; gap: 8px;
+    padding: 18px 28px;
     overflow-x: auto;
     border-bottom: 1px solid var(--border);
     scrollbar-width: none;
   }
   .cat-filters::-webkit-scrollbar { display: none; }
-
   .cat-btn {
     flex-shrink: 0;
+    display: flex; align-items: center; gap: 6px;
     border: 1px solid var(--border);
-    background: transparent;
+    background: var(--surface);
     color: var(--text-muted);
-    font-size: 12px;
-    font-weight: 500;
-    padding: 6px 14px;
-    border-radius: 20px;
+    font-size: 13px; font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 12px;
     cursor: pointer;
     transition: all 0.2s;
     white-space: nowrap;
-    font-family: inherit;
   }
-
-  .cat-btn:hover {
-    border-color: var(--border-hover);
-    color: var(--text);
-  }
-
+  .cat-btn:hover { border-color: var(--border-hover); color: var(--text); background: var(--surface2); }
   .cat-btn.active {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: var(--accent-grad);
+    border-color: transparent;
     color: #fff;
-    box-shadow: 0 2px 12px var(--accent-glow);
+    box-shadow: 0 4px 16px var(--accent-glow);
   }
+  .cat-count { font-size: 11px; opacity: 0.7; background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 10px; }
 
-  /* CHANNEL GRID IN PLAYER */
-  .channel-grid-wrap {
-    flex: 1 1 auto;
-    overflow-y: auto;
-    padding: 16px 24px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--surface2) transparent;
-  }
-
-  .channel-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 12px;
-  }
-
+  .channel-grid-wrap { flex: 1 1 auto; overflow-y: auto; padding: 20px 28px 28px; }
+  .channel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+  
   .channel-tile {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 14px;
+    padding: 16px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
     position: relative;
     overflow: hidden;
+    isolation: isolate;
   }
-
-  .channel-tile:hover {
-    border-color: var(--border-hover);
-    background: var(--surface2);
-    transform: translateY(-2px);
-  }
-
-  .channel-tile.active {
-    border-color: var(--accent);
-    background: rgba(124,92,252,0.08);
-  }
-
-  .channel-tile.active::after {
+  .channel-tile::before {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 1px var(--accent);
-    pointer-events: none;
+    background: radial-gradient(400px circle at var(--mx,50%) var(--my,50%), rgba(124,92,252,0.15), transparent 40%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: -1;
+  }
+  .channel-tile:hover {
+    border-color: rgba(124,92,252,0.5);
+    background: var(--surface2);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4), 0 0 20px rgba(124,92,252,0.1);
+  }
+  .channel-tile:hover::before { opacity: 1; }
+  .channel-tile.active {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, rgba(124,92,252,0.12), rgba(124,92,252,0.05));
+    box-shadow: 0 0 0 1px var(--accent) inset, 0 8px 24px var(--accent-glow);
   }
 
+  .tile-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
   .tile-logo {
-    width: 44px;
-    height: 44px;
-    border-radius: var(--radius-sm);
+    width: 48px; height: 48px;
+    border-radius: 12px;
     object-fit: contain;
-    background: rgba(255,255,255,0.06);
-    padding: 4px;
-    margin-bottom: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    padding: 6px;
+    transition: transform 0.3s;
   }
-
-  .tile-name {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .channel-tile:hover .tile-logo { transform: scale(1.05); }
+  .tile-fav {
+    width: 24px; height: 24px;
+    display: grid; place-items: center;
+    border-radius: 6px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    opacity: 0;
+    transition: all 0.2s;
+    cursor: pointer;
   }
+  .channel-tile:hover .tile-fav { opacity: 1; }
+  .tile-fav:hover { background: rgba(124,92,252,0.2); border-color: var(--accent); }
+  .tile-fav svg { width: 12px; height: 12px; fill: none; stroke: var(--text-muted); stroke-width: 2; }
+  .tile-fav.active svg { fill: var(--gold); stroke: var(--gold); }
 
-  .tile-group {
-    font-size: 11px;
-    color: var(--text-muted);
-    margin-top: 3px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  .tile-name { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile-group { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+  .tile-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .tile-quality { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; color: var(--accent2); background: rgba(124,92,252,0.12); padding: 3px 7px; border-radius: 5px; border: 1px solid rgba(124,92,252,0.2); }
+  .tile-playing { display: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); align-items: center; justify-content: center; box-shadow: 0 2px 8px var(--accent-glow); }
+  .channel-tile.active .tile-playing { display: flex; }
+  .tile-playing svg { width: 10px; height: 10px; fill: #fff; }
 
-  .tile-playing {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    display: none;
-  }
-
-  .tile-playing svg {
-    width: 16px;
-    height: 16px;
-    fill: var(--accent);
-  }
-
-  .channel-tile.active .tile-playing { display: block; }
-
-  /* SIDEBAR */
+  /* SIDEBAR - PREMIUM */
   .sidebar {
-    display: flex;
-    flex-direction: column;
+    display: flex; flex-direction: column;
     overflow: hidden;
     background: var(--surface);
+    backdrop-filter: blur(20px);
   }
-
-  .sidebar-header {
-    padding: 20px 20px 16px;
-    border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
-  }
-
-  .sidebar-title {
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
+  .sidebar-header { padding: 22px 22px 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .sidebar-tabs { display: flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: 10px; margin-bottom: 14px; border: 1px solid var(--border); }
+  .tab {
+    flex: 1; text-align: center;
+    padding: 7px 10px;
+    font-size: 12px; font-weight: 600;
     color: var(--text-muted);
-    margin-bottom: 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.2s;
   }
-
-  .search-wrap {
-    position: relative;
-  }
-
-  .search-icon {
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 14px;
-    height: 14px;
-    opacity: 0.4;
-  }
-
+  .tab.active { background: var(--surface2); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+  .search-wrap { position: relative; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; opacity: 0.4; stroke: currentColor; }
   .search-input {
     width: 100%;
     background: var(--bg);
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 9px 12px 9px 34px;
+    border-radius: 10px;
+    padding: 10px 12px 10px 36px;
     font-size: 13px;
     color: var(--text);
-    font-family: inherit;
     outline: none;
-    transition: border-color 0.2s;
+    transition: all 0.2s;
   }
+  .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); background: var(--bg-elev); }
 
-  .search-input::placeholder { color: var(--text-dim); }
-  .search-input:focus { border-color: var(--accent); }
-
-  .channel-list {
-    flex: 1;
-    overflow-y: auto;
-    padding: 8px 0;
-    scrollbar-width: thin;
-    scrollbar-color: var(--surface2) transparent;
-  }
-
+  .channel-list { flex: 1; overflow-y: auto; padding: 8px 0; }
   .channel-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 20px;
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 22px;
     cursor: pointer;
-    transition: background 0.15s;
+    transition: all 0.15s;
     border-left: 2px solid transparent;
+    position: relative;
   }
-
   .channel-row:hover { background: var(--surface2); }
-
-  .channel-row.active {
-    background: rgba(124,92,252,0.06);
-    border-left-color: var(--accent);
-  }
-
-  .row-num {
-    font-size: 11px;
-    color: var(--text-dim);
-    width: 18px;
-    text-align: right;
-    flex-shrink: 0;
-  }
-
-  .row-logo {
-    width: 36px;
-    height: 36px;
-    border-radius: 6px;
-    object-fit: contain;
-    background: rgba(255,255,255,0.05);
-    padding: 3px;
-    flex-shrink: 0;
-  }
-
+  .channel-row.active { background: linear-gradient(90deg, rgba(124,92,252,0.12), transparent); border-left-color: var(--accent); }
+  .row-num { font-size: 11px; color: var(--text-dim); width: 20px; text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .row-logo { width: 38px; height: 38px; border-radius: 8px; object-fit: contain; background: rgba(255,255,255,0.04); padding: 4px; flex-shrink: 0; border: 1px solid var(--border); }
   .row-info { flex: 1; min-width: 0; }
-
-  .row-name {
-    font-size: 13px;
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: var(--text);
-  }
-
-  .row-group {
-    font-size: 11px;
-    color: var(--text-muted);
-    margin-top: 1px;
-  }
-
-  .row-active-icon {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--accent);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
+  .row-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-group { font-size: 11px; color: var(--text-muted); margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+  .row-live { width: 4px; height: 4px; border-radius: 50%; background: var(--live-red); box-shadow: 0 0 6px var(--live-red); }
+  .row-active-icon { width: 22px; height: 22px; border-radius: 50%; background: var(--accent-grad); display: none; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 8px var(--accent-glow); }
   .channel-row.active .row-active-icon { display: flex; }
+  .row-active-icon svg { width: 10px; height: 10px; fill: #fff; }
 
-  .row-active-icon svg {
-    width: 10px;
-    height: 10px;
-    fill: #fff;
-  }
-
-  /* STATUS BAR FOOTER */
   .sidebar-footer {
-    padding: 12px 20px;
+    padding: 14px 22px;
     border-top: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(180deg, transparent, rgba(0,0,0,0.2));
   }
-
-  .channel-count {
-    font-size: 11px;
-    color: var(--text-muted);
-  }
-
+  .channel-count { font-size: 12px; color: var(--text-muted); font-weight: 500; }
   .quality-badge {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.6px;
     color: var(--accent2);
     background: rgba(124,92,252,0.12);
-    border: 1px solid rgba(124,92,252,0.2);
-    border-radius: 4px;
-    padding: 2px 6px;
+    border: 1px solid rgba(124,92,252,0.25);
+    border-radius: 6px;
+    padding: 4px 8px;
+    text-transform: uppercase;
   }
 
-  /* Error state */
-  .error-msg {
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--shadow-xl);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 1000;
+    backdrop-filter: blur(20px);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast-icon { width: 20px; height: 20px; border-radius: 50%; background: var(--accent-grad); display: grid; place-items: center; flex-shrink: 0; }
+  .toast-icon svg { width: 12px; height: 12px; fill: white; }
+  .toast-text { font-size: 13px; font-weight: 500; }
+
+  /* Loading */
+  .loading-overlay {
     position: absolute;
     inset: 0;
-    display: flex;
-    flex-direction: column;
+    background: rgba(0,0,0,0.85);
+    display: none;
     align-items: center;
     justify-content: center;
-    color: var(--text-muted);
-    gap: 8px;
-    font-size: 13px;
-    display: none;
+    flex-direction: column;
+    gap: 14px;
+    z-index: 10;
+    backdrop-filter: blur(8px);
   }
+  .loading-overlay.show { display: flex; }
+  .spinner {
+    width: 44px; height: 44px;
+    border: 3px solid rgba(255,255,255,0.1);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 13px; color: var(--text-muted); font-weight: 500; }
 
-  /* Responsive */
+  @media (max-width: 1024px) {
+    .layout { grid-template-columns: 1fr 320px; }
+  }
   @media (max-width: 768px) {
-    .layout {
-      grid-template-columns: 1fr;
-      height: auto;
-      overflow: visible;
-    }
-    .player-area {
-      border-right: none;
-      border-bottom: 1px solid var(--border);
-    }
-    .cat-scroll-area {
-      max-height: 300px;
-    }
-    .sidebar {
-      max-height: 50vh;
-    }
+    nav { padding: 0 18px; height: 60px; }
+    .layout { grid-template-columns: 1fr; height: auto; overflow: visible; }
+    .player-area { border-right: none; }
+    .channel-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .sidebar { max-height: 60vh; border-top: 1px solid var(--border); }
+    .channel-meta { padding: 18px 20px; }
+    .cat-filters, .channel-grid-wrap { padding-left: 20px; padding-right: 20px; }
+    .meta-actions { display: none; }
   }
 </style>
 </head>
 <body>
 
 <nav>
-  <div class="nav-logo">
-    <div class="dot"></div>
-    Live<span>TV</span>
+  <div class="nav-left">
+    <div class="nav-logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      Live<span>TV</span>
+    </div>
+    <div class="nav-badge">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      PRO
+    </div>
   </div>
   <div class="nav-right">
     <div class="live-indicator">
       <div class="live-dot"></div>
-      Streaming
+      <span id="viewer-count">12.4K watching</span>
     </div>
-    <div class="nav-badge">Premium</div>
   </div>
 </nav>
 
 <div class="layout">
-
-  <!-- Left: Player + channel grid -->
   <div class="player-area">
     <div class="player-wrap">
       <video id="tv-player" controls autoplay playsinline></video>
+      <div class="loading-overlay" id="loading">
+        <div class="spinner"></div>
+        <div class="loading-text">Connecting to stream...</div>
+      </div>
       <div class="player-overlay">
-        <div class="tag-live">
-          <svg width="7" height="7" viewBox="0 0 7 7" fill="currentColor"><circle cx="3.5" cy="3.5" r="3.5"/></svg>
-          LIVE
+        <div class="player-tags">
+          <div class="tag tag-live">
+            <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><circle cx="4" cy="4" r="4"/></svg>
+            LIVE
+          </div>
+          <div class="tag tag-hd" id="quality-tag">AUTO HD</div>
         </div>
-        <div class="tag-hd" id="quality-tag">HD</div>
+        <div class="player-controls-mini">
+          <div class="mini-btn" id="pip-btn" title="Picture in Picture">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 7h-8v6h8V7zm2-4H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14z"/></svg>
+          </div>
+          <div class="mini-btn" id="fs-btn" title="Fullscreen">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="channel-meta">
       <div class="channel-meta-inner">
-        <img id="current-logo" class="channel-thumb" src="" alt="">
+        <div class="channel-thumb-wrap">
+          <div class="channel-thumb-glow"></div>
+          <img id="current-logo" class="channel-thumb" src="" alt="">
+        </div>
         <div class="channel-info">
-          <div class="channel-name" id="current-name">Select a channel</div>
-          <div class="channel-group"><span id="current-group">–</span></div>
+          <div class="channel-name">
+            <span id="current-name">Select a channel</span>
+            <div class="channel-verified" title="Verified">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+          </div>
+          <div class="channel-meta-row">
+            <div class="channel-group">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" opacity="0.7"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c.54 0 1.07-.05 1.59-.14v-4.49l-3.28-3.28c-.63.46-1.42.72-2.31.72-2.21 0-4-1.79-4-4s1.79-4 4-4c1.66 0 3.08 1.01 3.68 2.44l3.29-1.25C14.38 5.93 13.24 5 12 5c-3.87 0-7 3.13-7 7s3.13 7 7 7c.84 0 1.65-.15 2.4-.42v2.68c-.75.23-1.56.34-2.4.34-5.52 0-10-4.48-10-10S6.48 2 12 2z"/></svg>
+              <span id="current-group">–</span>
+            </div>
+            <div class="channel-stats">
+              <div class="stat"><span class="stat-dot"></span> <span id="current-viewers">8.2K</span></div>
+              <div class="stat">•</div>
+              <div class="stat">Dolby Digital</div>
+            </div>
+          </div>
+        </div>
+        <div class="meta-actions">
+          <button class="action-btn" id="fav-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            Favorite
+          </button>
+          <button class="action-btn primary" id="share-btn">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+            Share
+          </button>
         </div>
       </div>
     </div>
@@ -606,55 +644,92 @@
     </div>
   </div>
 
-  <!-- Right: Sidebar list -->
   <div class="sidebar">
     <div class="sidebar-header">
-      <div class="sidebar-title">All Channels</div>
+      <div class="sidebar-tabs">
+        <div class="tab active" data-tab="all">All Channels</div>
+        <div class="tab" data-tab="fav">Favorites</div>
+        <div class="tab" data-tab="recent">Recent</div>
+      </div>
       <div class="search-wrap">
-        <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="7" cy="7" r="5"/><path d="M10.5 10.5 13 13"/>
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
         </svg>
-        <input class="search-input" id="search" type="text" placeholder="Search channels…">
+        <input class="search-input" id="search" type="text" placeholder="Search channels, sports, news…">
       </div>
     </div>
     <div class="channel-list" id="channel-list"></div>
     <div class="sidebar-footer">
       <span class="channel-count" id="ch-count">9 channels</span>
-      <span class="quality-badge">HLS Stream</span>
+      <span class="quality-badge">PREMIUM HLS</span>
     </div>
   </div>
-
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<div class="toast" id="toast">
+  <div class="toast-icon">
+    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+  </div>
+  <div class="toast-text" id="toast-text">Added to favorites</div>
+</div>
+
 <script>
 const channels = [
-  { id:1, name:"Speed Sports 1", group:"Sports", logo:"https://s3.aynaott.com/storage/06f5b193bfa4d31310ee934eb3c2222e", url:"https://linear-599.frequency.stream/dist/stirr/599/hls/master/playlist.m3u8" },
-  { id:2, name:"BTV Chattogram", group:"General", logo:"https://ui-avatars.com/api/?name=BTV&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://tvsen6.aynaott.com/btvctg/index.m3u8" },
-  { id:3, name:"PTV Sports HD", group:"FIFA World Cup 2026", logo:"https://ui-avatars.com/api/?name=PTV&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://tvsen5.aynaott.com/PtvSports/tracks-v1a1/mono.ts.m3u8" },
-  { id:4, name:"T Sports HD", group:"FIFA World Cup 2026", logo:"https://ui-avatars.com/api/?name=TS&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"http://103.151.61.12/T-Sports.kutta/video.m3u8" },
-  { id:5, name:"Somoy TV", group:"FIFA World Cup 2026", logo:"https://ui-avatars.com/api/?name=STV&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://owrcovcrpy.gpcdn.net/bpk-tv/1702/output/1702-audio_113322_eng=113200-video=2202800.m3u8" },
-  { id:6, name:"A Sports HD", group:"Cricket", logo:"https://ui-avatars.com/api/?name=AS&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://tvsen6.aynaott.com/asports/tracks-v1a1/mono.ts.m3u8" },
-  { id:7, name:"Bein Sports 1", group:"Football", logo:"https://ui-avatars.com/api/?name=B1&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg02873-kravemedia-mtrspt1-distrotv/playlist.m3u8" },
-  { id:8, name:"Ekattor HD 71", group:"Bangladeshi", logo:"https://ui-avatars.com/api/?name=71&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://owrcovcrpy.gpcdn.net/bpk-tv/1705/output/1705-audio_113352_eng=113200-video=1692000.m3u8" },
-  { id:9, name:"Independent TV", group:"General", logo:"https://ui-avatars.com/api/?name=IND&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://owrcovcrpy.gpcdn.net/bpk-tv/1704/output/1704.m3u8" }
+  { id:1, name:"Speed Sports 1", group:"Sports", logo:"https://s3.aynaott.com/storage/06f5b193bfa4d31310ee934eb3c2222e", url:"https://linear-599.frequency.stream/dist/stirr/599/hls/master/playlist.m3u8", quality:"1080p" },
+  { id:2, name:"BTV Chattogram", group:"General", logo:"https://ui-avatars.com/api/?name=BTV&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://tvsen6.aynaott.com/btvctg/index.m3u8", quality:"720p" },
+  { id:3, name:"PTV Sports HD", group:"FIFA World Cup 2026", logo:"https://ui-avatars.com/api/?name=PTV&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://tvsen5.aynaott.com/PtvSports/tracks-v1a1/mono.ts.m3u8", quality:"1080p" },
+  { id:4, name:"T Sports HD", group:"FIFA World Cup 2026", logo:"https://ui-avatars.com/api/?name=TS&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"http://103.151.61.12/T-Sports.kutta/video.m3u8", quality:"1080p" },
+  { id:5, name:"Somoy TV", group:"News", logo:"https://ui-avatars.com/api/?name=STV&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://owrcovcrpy.gpcdn.net/bpk-tv/1702/output/1702-audio_113322_eng=113200-video=2202800.m3u8", quality:"720p" },
+  { id:6, name:"A Sports HD", group:"Cricket", logo:"https://ui-avatars.com/api/?name=AS&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://tvsen6.aynaott.com/asports/tracks-v1a1/mono.ts.m3u8", quality:"1080p" },
+  { id:7, name:"Bein Sports 1", group:"Football", logo:"https://ui-avatars.com/api/?name=B1&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg02873-kravemedia-mtrspt1-distrotv/playlist.m3u8", quality:"4K" },
+  { id:8, name:"Ekattor HD 71", group:"Bangladeshi", logo:"https://ui-avatars.com/api/?name=71&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://owrcovcrpy.gpcdn.net/bpk-tv/1705/output/1705-audio_113352_eng=113200-video=1692000.m3u8", quality:"1080p" },
+  { id:9, name:"Independent TV", group:"General", logo:"https://ui-avatars.com/api/?name=IND&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://owrcovcrpy.gpcdn.net/bpk-tv/1704/output/1704.m3u8", quality:"720p" }
 ];
 
 const videoEl = document.getElementById('tv-player');
+const loadingEl = document.getElementById('loading');
 const catFilters = document.getElementById('cat-filters');
 const channelGrid = document.getElementById('channel-grid');
 const channelListEl = document.getElementById('channel-list');
 const searchEl = document.getElementById('search');
-let hls, activeId = null, activeFilter = 'All';
+
+let hls, activeId = null, activeFilter = 'All', currentTab = 'all';
+let favorites = JSON.parse(localStorage.getItem('livetv_fav') || '[]');
+let recents = JSON.parse(localStorage.getItem('livetv_recent') || '[]');
 
 const categories = ['All', ...new Set(channels.map(c => c.group))];
 
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+function updateViewerCount() {
+  const base = 8200 + Math.floor(Math.random() * 3000);
+  document.getElementById('current-viewers').textContent = (base/1000).toFixed(1) + 'K';
+  document.getElementById('viewer-count').textContent = (base + Math.floor(Math.random()*4000))/1000 .toFixed(1) + 'K watching';
+}
+setInterval(updateViewerCount, 5000);
+
 function playChannel(ch) {
   activeId = ch.id;
+  loadingEl.classList.add('show');
+  
+  // Update recents
+  recents = [ch.id, ...recents.filter(id => id !== ch.id)].slice(0, 10);
+  localStorage.setItem('livetv_recent', JSON.stringify(recents));
+
   document.getElementById('current-name').textContent = ch.name;
   document.getElementById('current-group').textContent = ch.group;
   document.getElementById('current-logo').src = ch.logo;
-  document.getElementById('current-logo').alt = ch.name;
+  document.getElementById('quality-tag').textContent = ch.quality === '4K' ? '4K ULTRA' : 'AUTO ' + ch.quality;
+  document.getElementById('quality-tag').className = 'tag ' + (ch.quality === '4K' ? 'tag-4k' : 'tag-hd');
+  
+  document.getElementById('fav-btn').innerHTML = favorites.includes(ch.id) 
+    ? `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> Favorited`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> Favorite`;
 
   document.querySelectorAll('.channel-tile, .channel-row').forEach(el => {
     el.classList.toggle('active', parseInt(el.dataset.id) === ch.id);
@@ -662,22 +737,36 @@ function playChannel(ch) {
 
   if (Hls.isSupported()) {
     if (hls) hls.destroy();
-    hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+    hls = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 90 });
     hls.loadSource(ch.url);
     hls.attachMedia(videoEl);
-    hls.on(Hls.Events.MANIFEST_PARSED, () => videoEl.play().catch(() => {}));
+    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+      videoEl.play().catch(()=>{});
+      setTimeout(() => loadingEl.classList.remove('show'), 800);
+    });
+    hls.on(Hls.Events.ERROR, (e, data) => {
+      if (data.fatal) {
+        loadingEl.classList.remove('show');
+        showToast('Stream error, retrying...');
+        setTimeout(() => playChannel(ch), 2000);
+      }
+    });
   } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
     videoEl.src = ch.url;
-    videoEl.play().catch(() => {});
+    videoEl.play().catch(()=>{});
+    videoEl.onloadeddata = () => loadingEl.classList.remove('show');
   }
+  updateViewerCount();
+  renderList(searchEl.value);
 }
 
 function renderCategories() {
   catFilters.innerHTML = '';
   categories.forEach(cat => {
+    const count = cat === 'All' ? channels.length : channels.filter(c => c.group === cat).length;
     const btn = document.createElement('button');
     btn.className = 'cat-btn' + (cat === activeFilter ? ' active' : '');
-    btn.textContent = cat;
+    btn.innerHTML = `${cat} <span class="cat-count">${count}</span>`;
     btn.onclick = () => {
       activeFilter = cat;
       document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
@@ -696,49 +785,127 @@ function renderGrid() {
     tile.className = 'channel-tile' + (ch.id === activeId ? ' active' : '');
     tile.dataset.id = ch.id;
     tile.innerHTML = `
-      <img class="tile-logo" src="${ch.logo}" alt="${ch.name}">
+      <div class="tile-top">
+        <img class="tile-logo" src="${ch.logo}" alt="${ch.name}">
+        <div class="tile-fav ${favorites.includes(ch.id) ? 'active' : ''}" data-fav="${ch.id}">
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+      </div>
       <div class="tile-name">${ch.name}</div>
       <div class="tile-group">${ch.group}</div>
-      <div class="tile-playing">
-        <svg viewBox="0 0 16 16"><path d="M3 2.5l10 5.5-10 5.5z"/></svg>
+      <div class="tile-meta">
+        <div class="tile-quality">${ch.quality}</div>
+        <div class="tile-playing"><svg viewBox="0 0 16 16"><path d="M3 2.5l10 5.5-10 5.5z"/></svg></div>
       </div>`;
-    tile.onclick = () => playChannel(ch);
+    tile.onclick = (e) => {
+      if (e.target.closest('.tile-fav')) return;
+      playChannel(ch);
+    };
+    tile.onmousemove = (e) => {
+      const rect = tile.getBoundingClientRect();
+      tile.style.setProperty('--mx', ((e.clientX - rect.left) / rect.width * 100) + '%');
+      tile.style.setProperty('--my', ((e.clientY - rect.top) / rect.height * 100) + '%');
+    };
     channelGrid.appendChild(tile);
+  });
+  
+  document.querySelectorAll('.tile-fav').forEach(btn => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const id = parseInt(btn.dataset.fav);
+      favorites = favorites.includes(id) ? favorites.filter(f => f !== id) : [...favorites, id];
+      localStorage.setItem('livetv_fav', JSON.stringify(favorites));
+      btn.classList.toggle('active');
+      showToast(favorites.includes(id) ? 'Added to favorites' : 'Removed from favorites');
+      if (currentTab === 'fav') renderList(searchEl.value);
+    };
   });
 }
 
-function renderList(query = '') {
+function getFilteredChannels(query = '') {
   const q = query.toLowerCase();
-  const filtered = channels.filter(c =>
-    c.name.toLowerCase().includes(q) || c.group.toLowerCase().includes(q)
-  );
+  let base = channels;
+  if (currentTab === 'fav') base = channels.filter(c => favorites.includes(c.id));
+  if (currentTab === 'recent') base = recents.map(id => channels.find(c => c.id === id)).filter(Boolean);
+  return base.filter(c => c.name.toLowerCase().includes(q) || c.group.toLowerCase().includes(q));
+}
+
+function renderList(query = '') {
+  const filtered = getFilteredChannels(query);
   channelListEl.innerHTML = '';
   document.getElementById('ch-count').textContent = filtered.length + ' channel' + (filtered.length !== 1 ? 's' : '');
+  
+  if (filtered.length === 0) {
+    channelListEl.innerHTML = `<div style="padding:40px 22px; text-align:center; color:var(--text-muted); font-size:13px;">No channels found</div>`;
+    return;
+  }
+  
   filtered.forEach((ch, i) => {
     const row = document.createElement('div');
     row.className = 'channel-row' + (ch.id === activeId ? ' active' : '');
     row.dataset.id = ch.id;
     row.innerHTML = `
-      <span class="row-num">${i + 1}</span>
+      <span class="row-num">${String(i+1).padStart(2,'0')}</span>
       <img class="row-logo" src="${ch.logo}" alt="${ch.name}">
       <div class="row-info">
         <div class="row-name">${ch.name}</div>
-        <div class="row-group">${ch.group}</div>
+        <div class="row-group"><span class="row-live"></span> ${ch.group} • ${ch.quality}</div>
       </div>
-      <div class="row-active-icon">
-        <svg viewBox="0 0 10 10"><path d="M2 1.5l6 3.5-6 3.5z"/></svg>
-      </div>`;
-    row.onclick = () => { playChannel(ch); renderList(searchEl.value); };
+      <div class="row-active-icon"><svg viewBox="0 0 10 10"><path d="M2 1.5l6 3.5-6 3.5z"/></svg></div>`;
+    row.onclick = () => playChannel(ch);
     channelListEl.appendChild(row);
   });
 }
 
+// Tabs
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentTab = tab.dataset.tab;
+    renderList(searchEl.value);
+  };
+});
+
 searchEl.addEventListener('input', e => renderList(e.target.value));
 
+// Controls
+document.getElementById('pip-btn').onclick = async () => {
+  try { if (document.pictureInPictureElement) await document.exitPictureInPicture(); else await videoEl.requestPictureInPicture(); } catch(e) {}
+};
+document.getElementById('fs-btn').onclick = () => {
+  if (!document.fullscreenElement) videoEl.requestFullscreen(); else document.exitFullscreen();
+};
+document.getElementById('fav-btn').onclick = () => {
+  if (!activeId) return;
+  favorites = favorites.includes(activeId) ? favorites.filter(f => f !== activeId) : [...favorites, activeId];
+  localStorage.setItem('livetv_fav', JSON.stringify(favorites));
+  showToast(favorites.includes(activeId) ? 'Added to favorites' : 'Removed from favorites');
+  playChannel(channels.find(c => c.id === activeId));
+  renderGrid();
+};
+document.getElementById('share-btn').onclick = () => {
+  const ch = channels.find(c => c.id === activeId);
+  if (!ch) return;
+  navigator.clipboard.writeText(location.href + '#' + ch.id).then(() => showToast('Link copied to clipboard'));
+};
+
+// Keyboard shortcuts
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); videoEl.paused ? videoEl.play() : videoEl.pause(); }
+  if (e.key >= '1' && e.key <= '9') { const idx = parseInt(e.key)-1; if (channels[idx]) playChannel(channels[idx]); }
+  if (e.key === 'f' || e.key === 'F') document.getElementById('fs-btn').click();
+  if (e.key === 'm' || e.key === 'M') videoEl.muted = !videoEl.muted;
+});
+
+// Init
 renderCategories();
 renderGrid();
 renderList();
 if (channels.length) playChannel(channels[0]);
+
+// Simulate premium viewer count
+setTimeout(updateViewerCount, 1000);
 </script>
 </body>
 </html>
