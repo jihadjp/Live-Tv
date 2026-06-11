@@ -1,997 +1,744 @@
-Here's a fully **premium** redesign of your Live TV portal with glassmorphism, smooth animations, ambient glow effects, modern typography, and polished micro-interactions:
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StreamVault — Premium Live TV</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiveTV — Premium Streaming</title>
+<link href="https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js" rel="preload" as="script">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.15);
+    --accent: #7c5cfc;
+    --accent2: #a78bfa;
+    --accent-glow: rgba(124,92,252,0.25);
+    --text: #f0f0f8;
+    --text-muted: #6e6e8a;
+    --text-dim: #3a3a52;
+    --live-red: #ef4444;
+    --gold: #f59e0b;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
 
-    <!-- Bootstrap 5 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
 
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 60px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
 
-    <style>
-        :root {
-            --primary: #6366f1;
-            --primary-light: #818cf8;
-            --primary-glow: rgba(99, 102, 241, 0.4);
-            --accent: #f472b6;
-            --accent-glow: rgba(244, 114, 182, 0.3);
-            --surface-0: #0a0a0f;
-            --surface-1: #111118;
-            --surface-2: #1a1a24;
-            --surface-3: #232330;
-            --surface-4: #2d2d3d;
-            --border-subtle: rgba(255, 255, 255, 0.06);
-            --border-light: rgba(255, 255, 255, 0.1);
-            --text-primary: #f1f1f4;
-            --text-secondary: #9494a8;
-            --text-muted: #5e5e72;
-            --glass-bg: rgba(17, 17, 24, 0.75);
-            --glass-border: rgba(255, 255, 255, 0.08);
-            --radius-sm: 8px;
-            --radius-md: 12px;
-            --radius-lg: 16px;
-            --radius-xl: 20px;
-            --radius-2xl: 24px;
-        }
+  .nav-logo {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  .nav-logo .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
 
-        html {
-            scroll-behavior: smooth;
-        }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--accent); }
+    50% { opacity: 0.6; box-shadow: 0 0 20px var(--accent); }
+  }
 
-        body {
-            background-color: var(--surface-0);
-            color: var(--text-primary);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            overflow-x: hidden;
-            min-height: 100vh;
-        }
+  .nav-logo span { color: var(--accent2); }
 
-        /* ─── Scrollbar ─── */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: var(--surface-4); border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+  .nav-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--gold);
+    border: 1px solid rgba(245,158,11,0.4);
+    border-radius: 4px;
+    padding: 2px 6px;
+    text-transform: uppercase;
+  }
 
-        /* ─── Ambient Background ─── */
-        .ambient-bg {
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            overflow: hidden;
-        }
-        .ambient-bg .orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(120px);
-            opacity: 0.15;
-            animation: float 20s ease-in-out infinite;
-        }
-        .ambient-bg .orb:nth-child(1) {
-            width: 600px; height: 600px;
-            background: var(--primary);
-            top: -200px; left: -100px;
-            animation-delay: 0s;
-        }
-        .ambient-bg .orb:nth-child(2) {
-            width: 500px; height: 500px;
-            background: var(--accent);
-            bottom: -150px; right: -100px;
-            animation-delay: -7s;
-        }
-        .ambient-bg .orb:nth-child(3) {
-            width: 400px; height: 400px;
-            background: #22d3ee;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            animation-delay: -14s;
-            opacity: 0.08;
-        }
-        @keyframes float {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            25% { transform: translate(30px, -40px) scale(1.05); }
-            50% { transform: translate(-20px, 20px) scale(0.95); }
-            75% { transform: translate(40px, 30px) scale(1.02); }
-        }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
 
-        /* ─── Navbar ─── */
-        .navbar-premium {
-            background: var(--glass-bg) !important;
-            backdrop-filter: blur(24px) saturate(1.4);
-            -webkit-backdrop-filter: blur(24px) saturate(1.4);
-            border-bottom: 1px solid var(--glass-border);
-            padding: 0.75rem 0;
-            transition: all 0.3s ease;
-        }
-        .navbar-premium.scrolled {
-            background: rgba(10, 10, 15, 0.92) !important;
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
-        }
-        .logo {
-            font-family: 'Space Grotesk', sans-serif;
-            font-weight: 700;
-            font-size: 1.5rem;
-            letter-spacing: -0.5px;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .logo-icon {
-            width: 36px; height: 36px;
-            background: linear-gradient(135deg, var(--primary), var(--accent));
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-            color: #fff;
-            box-shadow: 0 4px 15px var(--primary-glow);
-        }
-        .logo-text { color: #fff; }
-        .logo-text span {
-            background: linear-gradient(135deg, var(--primary-light), var(--accent));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
+  .live-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
 
-        .nav-badge {
-            background: linear-gradient(135deg, var(--primary), var(--accent));
-            color: #fff;
-            font-size: 0.65rem;
-            font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 20px;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            animation: pulse-badge 2s ease-in-out infinite;
-        }
-        @keyframes pulse-badge {
-            0%, 100% { box-shadow: 0 0 0 0 var(--primary-glow); }
-            50% { box-shadow: 0 0 0 6px transparent; }
-        }
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--live-red);
+    animation: livepulse 1.5s ease-in-out infinite;
+  }
 
-        .nav-stats {
-            display: flex;
-            align-items: center;
-            gap: 1.25rem;
-        }
-        .nav-stat {
-            text-align: center;
-        }
-        .nav-stat-value {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            line-height: 1;
-        }
-        .nav-stat-label {
-            font-size: 0.65rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-top: 2px;
-        }
+  @keyframes livepulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
 
-        /* ─── Main Content ─── */
-        .main-content {
-            padding-top: 1rem;
-            padding-bottom: 2rem;
-        }
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 0;
+    height: calc(100vh - 60px);
+    overflow: hidden;
+  }
 
-        /* ─── Video Player ─── */
-        .player-wrapper {
-            position: relative;
-            border-radius: var(--radius-xl);
-            overflow: hidden;
-            background: #000;
-            aspect-ratio: 16 / 9;
-            box-shadow:
-                0 0 0 1px var(--border-subtle),
-                0 8px 40px rgba(0, 0, 0, 0.6),
-                0 0 80px -20px var(--primary-glow);
-            transition: box-shadow 0.5s ease;
-        }
-        .player-wrapper:hover {
-            box-shadow:
-                0 0 0 1px rgba(99, 102, 241, 0.2),
-                0 12px 50px rgba(0, 0, 0, 0.7),
-                0 0 100px -20px var(--primary-glow);
-        }
-        .player-wrapper video {
-            width: 100%;
-            height: 100%;
-            outline: none;
-            display: block;
-        }
-        .player-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 30%, transparent 80%, rgba(0,0,0,0.3) 100%);
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.4s ease;
-            border-radius: var(--radius-xl);
-        }
-        .player-wrapper:hover .player-overlay {
-            opacity: 1;
-        }
-        .player-live-badge {
-            position: absolute;
-            top: 16px;
-            left: 16px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(239, 68, 68, 0.9);
-            backdrop-filter: blur(8px);
-            color: #fff;
-            font-size: 0.7rem;
-            font-weight: 700;
-            padding: 5px 12px;
-            border-radius: 20px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            z-index: 2;
-        }
-        .live-dot {
-            width: 6px;
-            height: 6px;
-            background: #fff;
-            border-radius: 50%;
-            animation: blink 1.5s ease-in-out infinite;
-        }
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
-        }
+  /* MAIN PLAYER AREA */
+  .player-area {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-right: 1px solid var(--border);
+  }
 
-        /* ─── Loading Skeleton ─── */
-        .skeleton-player {
-            position: absolute;
-            inset: 0;
-            background: var(--surface-2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 5;
-            border-radius: var(--radius-xl);
-            transition: opacity 0.5s ease;
-        }
-        .skeleton-player.hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
-        .skeleton-spinner {
-            width: 48px;
-            height: 48px;
-            border: 3px solid var(--surface-4);
-            border-top-color: var(--primary);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+  .player-wrap {
+    flex: 0 0 auto;
+    background: #000;
+    position: relative;
+  }
 
-        /* ─── Channel Info ─── */
-        .channel-info {
-            margin-top: 1.25rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-        }
-        .channel-info-left {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-        .channel-info-logo {
-            width: 52px;
-            height: 52px;
-            border-radius: var(--radius-md);
-            background: var(--surface-2);
-            border: 1px solid var(--border-subtle);
-            padding: 4px;
-            object-fit: contain;
-            flex-shrink: 0;
-        }
-        .channel-info-name {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1.35rem;
-            font-weight: 700;
-            margin: 0;
-            line-height: 1.2;
-        }
-        .channel-info-meta {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 4px;
-        }
-        .category-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            background: rgba(99, 102, 241, 0.12);
-            color: var(--primary-light);
-            font-size: 0.72rem;
-            font-weight: 600;
-            padding: 3px 10px;
-            border-radius: 20px;
-            border: 1px solid rgba(99, 102, 241, 0.15);
-        }
-        .channel-info-quality {
-            font-size: 0.7rem;
-            font-weight: 600;
-            color: #22c55e;
-            background: rgba(34, 197, 94, 0.1);
-            padding: 3px 10px;
-            border-radius: 20px;
-            border: 1px solid rgba(34, 197, 94, 0.15);
-        }
+  .player-wrap::before {
+    content: '';
+    display: block;
+    padding-top: 56.25%;
+  }
 
-        .channel-info-actions {
-            display: flex;
-            gap: 8px;
-        }
-        .action-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: var(--radius-sm);
-            background: var(--surface-2);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-secondary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .action-btn:hover {
-            background: var(--surface-3);
-            color: #fff;
-            border-color: var(--border-light);
-            transform: translateY(-1px);
-        }
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    outline: none;
+  }
 
-        /* ─── Section Headers ─── */
-        .section-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 1rem;
-            margin-top: 0.5rem;
-        }
-        .section-title {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1.1rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .section-title i {
-            color: var(--primary-light);
-            font-size: 1rem;
-        }
-        .channel-count {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
+  .player-overlay {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
 
-        /* ─── Search Bar ─── */
-        .search-wrapper {
-            position: relative;
-            margin-bottom: 1rem;
-        }
-        .search-wrapper i {
-            position: absolute;
-            left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            z-index: 2;
-        }
-        .search-input {
-            width: 100%;
-            background: var(--surface-2);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 10px 14px 10px 40px;
-            color: var(--text-primary);
-            font-size: 0.85rem;
-            font-family: 'Inter', sans-serif;
-            outline: none;
-            transition: all 0.25s ease;
-        }
-        .search-input::placeholder { color: var(--text-muted); }
-        .search-input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
-            background: var(--surface-3);
-        }
+  .tag-live {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--live-red);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 3px 10px 3px 7px;
+    border-radius: 4px;
+  }
 
-        /* ─── Category Pills ─── */
-        .category-pills {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 4px;
-            margin-bottom: 1rem;
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .category-pills::-webkit-scrollbar { display: none; }
+  .tag-hd {
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.85);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
 
-        .cat-pill {
-            flex-shrink: 0;
-            padding: 7px 16px;
-            border-radius: 20px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            border: 1px solid var(--border-subtle);
-            background: var(--surface-2);
-            color: var(--text-secondary);
-            cursor: pointer;
-            transition: all 0.25s ease;
-            white-space: nowrap;
-            user-select: none;
-        }
-        .cat-pill:hover {
-            background: var(--surface-3);
-            color: var(--text-primary);
-            border-color: var(--border-light);
-        }
-        .cat-pill.active {
-            background: linear-gradient(135deg, var(--primary), var(--accent));
-            color: #fff;
-            border-color: transparent;
-            box-shadow: 0 4px 15px var(--primary-glow);
-        }
+  .channel-meta {
+    flex: 0 0 auto;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
 
-        /* ─── Channel List ─── */
-        .channel-scroll {
-            height: calc(100vh - 220px);
-            overflow-y: auto;
-            padding-right: 4px;
-        }
+  .channel-meta-inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
 
-        .ch-card {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 12px;
-            border-radius: var(--radius-md);
-            background: transparent;
-            border: 1px solid transparent;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            margin-bottom: 4px;
-            position: relative;
-            overflow: hidden;
-        }
-        .ch-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: var(--radius-md);
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(244, 114, 182, 0.03));
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-        .ch-card:hover::before,
-        .ch-card.active::before {
-            opacity: 1;
-        }
-        .ch-card:hover {
-            background: var(--surface-2);
-            border-color: var(--border-subtle);
-            transform: translateX(4px);
-        }
-        .ch-card.active {
-            background: var(--surface-2);
-            border-color: rgba(99, 102, 241, 0.3);
-        }
-        .ch-card.active .ch-indicator {
-            opacity: 1;
-            transform: scaleY(1);
-        }
-        .ch-indicator {
-            position: absolute;
-            left: 0;
-            top: 8px;
-            bottom: 8px;
-            width: 3px;
-            border-radius: 0 3px 3px 0;
-            background: linear-gradient(to bottom, var(--primary), var(--accent));
-            opacity: 0;
-            transform: scaleY(0);
-            transition: all 0.3s ease;
-        }
+  .channel-thumb {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    object-fit: contain;
+    padding: 4px;
+    flex-shrink: 0;
+  }
 
-        .ch-logo {
-            width: 44px;
-            height: 44px;
-            border-radius: var(--radius-sm);
-            background: var(--surface-3);
-            border: 1px solid var(--border-subtle);
-            object-fit: contain;
-            padding: 3px;
-            flex-shrink: 0;
-            transition: transform 0.2s ease;
-        }
-        .ch-card:hover .ch-logo {
-            transform: scale(1.05);
-        }
+  .channel-info { flex: 1; min-width: 0; }
 
-        .ch-details {
-            flex: 1;
-            min-width: 0;
-        }
-        .ch-name {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin: 0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .ch-group {
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
+  .channel-name {
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.3px;
+  }
 
-        .ch-status {
-            flex-shrink: 0;
-        }
-        .ch-playing-icon {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            background: var(--surface-3);
-            transition: all 0.25s ease;
-        }
-        .ch-card:hover .ch-playing-icon {
-            background: var(--primary);
-            color: #fff;
-        }
-        .ch-card.active .ch-playing-icon {
-            background: var(--primary);
-            color: #fff;
-            box-shadow: 0 0 12px var(--primary-glow);
-        }
+  .channel-group {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
 
-        /* ─── Playing Equalizer Animation ─── */
-        .eq-bars {
-            display: flex;
-            align-items: flex-end;
-            gap: 2px;
-            height: 14px;
-        }
-        .eq-bars span {
-            width: 2.5px;
-            background: #fff;
-            border-radius: 2px;
-            animation: eq 0.8s ease-in-out infinite;
-        }
-        .eq-bars span:nth-child(1) { height: 6px; animation-delay: 0s; }
-        .eq-bars span:nth-child(2) { height: 12px; animation-delay: 0.15s; }
-        .eq-bars span:nth-child(3) { height: 8px; animation-delay: 0.3s; }
-        .eq-bars span:nth-child(4) { height: 14px; animation-delay: 0.1s; }
-        @keyframes eq {
-            0%, 100% { transform: scaleY(0.4); }
-            50% { transform: scaleY(1); }
-        }
+  .channel-group span {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent2);
+  }
 
-        /* ─── Empty State ─── */
-        .empty-state {
-            text-align: center;
-            padding: 3rem 1rem;
-        }
-        .empty-state i {
-            font-size: 3rem;
-            color: var(--surface-4);
-            margin-bottom: 1rem;
-            display: block;
-        }
-        .empty-state p {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-        }
+  /* CATEGORY SCROLL AREA */
+  .cat-scroll-area {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
 
-        /* ─── Footer ─── */
-        .footer-bar {
-            text-align: center;
-            padding: 1rem;
-            margin-top: 2rem;
-            border-top: 1px solid var(--border-subtle);
-            color: var(--text-muted);
-            font-size: 0.72rem;
-        }
-        .footer-bar a {
-            color: var(--primary-light);
-            text-decoration: none;
-        }
+  .cat-filters {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 8px;
+    padding: 16px 24px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  .cat-filters::-webkit-scrollbar { display: none; }
 
-        /* ─── Toast Notification ─── */
-        .toast-msg {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%) translateY(80px);
-            background: var(--surface-3);
-            border: 1px solid var(--border-light);
-            backdrop-filter: blur(12px);
-            color: var(--text-primary);
-            padding: 10px 20px;
-            border-radius: 12px;
-            font-size: 0.82rem;
-            font-weight: 500;
-            z-index: 9999;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-            opacity: 0;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .toast-msg.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
+  .cat-btn {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    font-family: inherit;
+  }
 
-        /* ─── Responsive ─── */
-        @media (max-width: 991.98px) {
-            .channel-scroll {
-                height: 350px;
-            }
-            .nav-stats {
-                display: none !important;
-            }
-        }
-        @media (max-width: 575.98px) {
-            .channel-scroll {
-                height: 300px;
-            }
-            .channel-info-name {
-                font-size: 1.1rem;
-            }
-            .player-wrapper {
-                border-radius: var(--radius-lg);
-            }
-        }
+  .cat-btn:hover {
+    border-color: var(--border-hover);
+    color: var(--text);
+  }
 
-        /* ─── Fade-in animation ─── */
-        .fade-in {
-            animation: fadeIn 0.5s ease forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(12px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+  .cat-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 12px var(--accent-glow);
+  }
+
+  /* CHANNEL GRID IN PLAYER */
+  .channel-grid-wrap {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 16px 24px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface2) transparent;
+  }
+
+  .channel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+
+  .channel-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .channel-tile:hover {
+    border-color: var(--border-hover);
+    background: var(--surface2);
+    transform: translateY(-2px);
+  }
+
+  .channel-tile.active {
+    border-color: var(--accent);
+    background: rgba(124,92,252,0.08);
+  }
+
+  .channel-tile.active::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--accent);
+    pointer-events: none;
+  }
+
+  .tile-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    object-fit: contain;
+    background: rgba(255,255,255,0.06);
+    padding: 4px;
+    margin-bottom: 10px;
+  }
+
+  .tile-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tile-group {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tile-playing {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: none;
+  }
+
+  .tile-playing svg {
+    width: 16px;
+    height: 16px;
+    fill: var(--accent);
+  }
+
+  .channel-tile.active .tile-playing { display: block; }
+
+  /* SIDEBAR */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .sidebar-header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .sidebar-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    opacity: 0.4;
+  }
+
+  .search-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px 9px 34px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-input::placeholder { color: var(--text-dim); }
+  .search-input:focus { border-color: var(--accent); }
+
+  .channel-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface2) transparent;
+  }
+
+  .channel-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-left: 2px solid transparent;
+  }
+
+  .channel-row:hover { background: var(--surface2); }
+
+  .channel-row.active {
+    background: rgba(124,92,252,0.06);
+    border-left-color: var(--accent);
+  }
+
+  .row-num {
+    font-size: 11px;
+    color: var(--text-dim);
+    width: 18px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .row-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    object-fit: contain;
+    background: rgba(255,255,255,0.05);
+    padding: 3px;
+    flex-shrink: 0;
+  }
+
+  .row-info { flex: 1; min-width: 0; }
+
+  .row-name {
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text);
+  }
+
+  .row-group {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .row-active-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .channel-row.active .row-active-icon { display: flex; }
+
+  .row-active-icon svg {
+    width: 10px;
+    height: 10px;
+    fill: #fff;
+  }
+
+  /* STATUS BAR FOOTER */
+  .sidebar-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .channel-count {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .quality-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--accent2);
+    background: rgba(124,92,252,0.12);
+    border: 1px solid rgba(124,92,252,0.2);
+    border-radius: 4px;
+    padding: 2px 6px;
+  }
+
+  /* Error state */
+  .error-msg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    gap: 8px;
+    font-size: 13px;
+    display: none;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .layout {
+      grid-template-columns: 1fr;
+      height: auto;
+      overflow: visible;
+    }
+    .player-area {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .cat-scroll-area {
+      max-height: 300px;
+    }
+    .sidebar {
+      max-height: 50vh;
+    }
+  }
+</style>
 </head>
 <body>
 
-<!-- Ambient Background -->
-<div class="ambient-bg">
-    <div class="orb"></div>
-    <div class="orb"></div>
-    <div class="orb"></div>
-</div>
-
-<!-- Navbar -->
-<nav class="navbar navbar-premium sticky-top">
-    <div class="container-fluid px-3 px-lg-4">
-        <a href="#" class="logo">
-            <div class="logo-icon"><i class="bi bi-play-fill"></i></div>
-            <div class="logo-text">Stream<span>Vault</span></div>
-        </a>
-
-        <div class="d-flex align-items-center gap-3">
-            <div class="nav-stats">
-                <div class="nav-stat d-none d-md-block">
-                    <div class="nav-stat-value">9</div>
-                    <div class="nav-stat-label">Channels</div>
-                </div>
-                <div class="nav-stat d-none d-md-block">
-                    <div class="nav-stat-value">6</div>
-                    <div class="nav-stat-label">Categories</div>
-                </div>
-                <div class="nav-stat d-none d-md-block">
-                    <div class="nav-stat-value">HD</div>
-                    <div class="nav-stat-label">Quality</div>
-                </div>
-            </div>
-            <span class="nav-badge">● LIVE</span>
-        </div>
+<nav>
+  <div class="nav-logo">
+    <div class="dot"></div>
+    Live<span>TV</span>
+  </div>
+  <div class="nav-right">
+    <div class="live-indicator">
+      <div class="live-dot"></div>
+      Streaming
     </div>
+    <div class="nav-badge">Premium</div>
+  </div>
 </nav>
 
-<!-- Main Content -->
-<div class="container-fluid px-3 px-lg-4 main-content">
-    <div class="row g-4">
+<div class="layout">
 
-        <!-- Player Column -->
-        <div class="col-lg-8">
-            <div class="fade-in">
-                <div class="player-wrapper" id="playerWrapper">
-                    <video id="tv-player" playsinline></video>
-                    <div class="skeleton-player" id="skeletonLoader">
-                        <div class="skeleton-spinner"></div>
-                    </div>
-                    <div class="player-live-badge">
-                        <div class="live-dot"></div>
-                        LIVE
-                    </div>
-                    <div class="player-overlay"></div>
-                </div>
-
-                <div class="channel-info">
-                    <div class="channel-info-left">
-                        <img id="info-logo" class="channel-info-logo" src="" alt="">
-                        <div>
-                            <h3 id="info-name" class="channel-info-name">Select a Channel</h3>
-                            <div class="channel-info-meta">
-                                <span id="info-category" class="category-pill"><i class="bi bi-tag-fill"></i> —</span>
-                                <span id="info-quality" class="channel-info-quality">HD</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="channel-info-actions">
-                        <button class="action-btn" onclick="copyStreamURL()" title="Copy Stream URL">
-                            <i class="bi bi-link-45deg"></i>
-                        </button>
-                        <button class="action-btn" onclick="toggleFullscreen()" title="Fullscreen">
-                            <i class="bi bi-arrows-fullscreen"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
+  <!-- Left: Player + channel grid -->
+  <div class="player-area">
+    <div class="player-wrap">
+      <video id="tv-player" controls autoplay playsinline></video>
+      <div class="player-overlay">
+        <div class="tag-live">
+          <svg width="7" height="7" viewBox="0 0 7 7" fill="currentColor"><circle cx="3.5" cy="3.5" r="3.5"/></svg>
+          LIVE
         </div>
-
-        <!-- Channel List Column -->
-        <div class="col-lg-4">
-            <div class="fade-in" style="animation-delay: 0.1s;">
-                <div class="section-header">
-                    <div class="section-title">
-                        <i class="bi bi-collection-play-fill"></i>
-                        Channels
-                    </div>
-                    <span id="channelCount" class="channel-count">9 channels</span>
-                </div>
-
-                <!-- Search -->
-                <div class="search-wrapper">
-                    <i class="bi bi-search"></i>
-                    <input type="text" class="search-input" id="searchInput" placeholder="Search channels...">
-                </div>
-
-                <!-- Category Pills -->
-                <div class="category-pills" id="categoryPills"></div>
-
-                <!-- Channel List -->
-                <div class="channel-scroll" id="channelList"></div>
-            </div>
-        </div>
+        <div class="tag-hd" id="quality-tag">HD</div>
+      </div>
     </div>
+
+    <div class="channel-meta">
+      <div class="channel-meta-inner">
+        <img id="current-logo" class="channel-thumb" src="" alt="">
+        <div class="channel-info">
+          <div class="channel-name" id="current-name">Select a channel</div>
+          <div class="channel-group"><span id="current-group">–</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cat-scroll-area">
+      <div class="cat-filters" id="cat-filters"></div>
+      <div class="channel-grid-wrap">
+        <div class="channel-grid" id="channel-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Sidebar list -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">All Channels</div>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="7" cy="7" r="5"/><path d="M10.5 10.5 13 13"/>
+        </svg>
+        <input class="search-input" id="search" type="text" placeholder="Search channels…">
+      </div>
+    </div>
+    <div class="channel-list" id="channel-list"></div>
+    <div class="sidebar-footer">
+      <span class="channel-count" id="ch-count">9 channels</span>
+      <span class="quality-badge">HLS Stream</span>
+    </div>
+  </div>
+
 </div>
 
-<!-- Toast -->
-<div class="toast-msg" id="toastMsg">
-    <i class="bi bi-check-circle-fill" style="color:#22c55e"></i>
-    <span id="toastText">Copied!</span>
-</div>
-
-<!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
 <script>
-    const channels = [
-        { id: 1, name: "Speed Sports 1", group: "Sports", logo: "https://s3.aynaott.com/storage/06f5b193bfa4d31310ee934eb3c2222e", url: "https://linear-599.frequency.stream/dist/stirr/599/hls/master/playlist.m3u8" },
-        { id: 2, name: "BTV Chattogram (480p)", group: "General", logo: "https://ui-avatars.com/api/?name=BTV&background=6366f1&color=fff&bold=true&font-size=0.38", url: "https://tvsen6.aynaott.com/btvctg/index.m3u8" },
-        { id: 3, name: "PTV Sports HD", group: "FIFA World Cup 2026", logo: "https://ui-avatars.com/api/?name=PTV&background=6366f1&color=fff&bold=true&font-size=0.38", url: "https://tvsen5.aynaott.com/PtvSports/tracks-v1a1/mono.ts.m3u8" },
-        { id: 4, name: "T Sports HD", group: "FIFA World Cup 2026", logo: "https://ui-avatars.com/api/?name=TS&background=6366f1&color=fff&bold=true&font-size=0.38", url: "http://103.151.61.12/T-Sports.kutta/video.m3u8" },
-        { id: 5, name: "Somoy TV", group: "FIFA World Cup 2026", logo: "https://ui-avatars.com/api/?name=STV&background=6366f1&color=fff&bold=true&font-size=0.38", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1702/output/1702-audio_113322_eng=113200-video=2202800.m3u8" },
-        { id: 6, name: "A Sports HD", group: "Cricket", logo: "https://ui-avatars.com/api/?name=AS&background=6366f1&color=fff&bold=true&font-size=0.38", url: "https://tvsen6.aynaott.com/asports/tracks-v1a1/mono.ts.m3u8" },
-        { id: 7, name: "Bein Sports 1", group: "Football", logo: "https://ui-avatars.com/api/?name=Bein&background=6366f1&color=fff&bold=true&font-size=0.38", url: "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg02873-kravemedia-mtrspt1-distrotv/playlist.m3u8" },
-        { id: 8, name: "Ekattor HD 71", group: "Bangladeshi", logo: "https://ui-avatars.com/api/?name=71&background=6366f1&color=fff&bold=true&font-size=0.38", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1705/output/1705-audio_113352_eng=113200-video=1692000.m3u8" },
-        { id: 9, name: "Independent TV (1080p)", group: "General", logo: "https://ui-avatars.com/api/?name=IND&background=6366f1&color=fff&bold=true&font-size=0.38", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1704/output/1704.m3u8" }
-    ];
+const channels = [
+  { id:1, name:"Speed Sports 1", group:"Sports", logo:"https://s3.aynaott.com/storage/06f5b193bfa4d31310ee934eb3c2222e", url:"https://linear-599.frequency.stream/dist/stirr/599/hls/master/playlist.m3u8" },
+  { id:2, name:"BTV Chattogram", group:"General", logo:"https://ui-avatars.com/api/?name=BTV&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://tvsen6.aynaott.com/btvctg/index.m3u8" },
+  { id:3, name:"PTV Sports HD", group:"FIFA World Cup 2026", logo:"https://ui-avatars.com/api/?name=PTV&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://tvsen5.aynaott.com/PtvSports/tracks-v1a1/mono.ts.m3u8" },
+  { id:4, name:"T Sports HD", group:"FIFA World Cup 2026", logo:"https://ui-avatars.com/api/?name=TS&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"http://103.151.61.12/T-Sports.kutta/video.m3u8" },
+  { id:5, name:"Somoy TV", group:"FIFA World Cup 2026", logo:"https://ui-avatars.com/api/?name=STV&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://owrcovcrpy.gpcdn.net/bpk-tv/1702/output/1702-audio_113322_eng=113200-video=2202800.m3u8" },
+  { id:6, name:"A Sports HD", group:"Cricket", logo:"https://ui-avatars.com/api/?name=AS&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://tvsen6.aynaott.com/asports/tracks-v1a1/mono.ts.m3u8" },
+  { id:7, name:"Bein Sports 1", group:"Football", logo:"https://ui-avatars.com/api/?name=B1&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg02873-kravemedia-mtrspt1-distrotv/playlist.m3u8" },
+  { id:8, name:"Ekattor HD 71", group:"Bangladeshi", logo:"https://ui-avatars.com/api/?name=71&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://owrcovcrpy.gpcdn.net/bpk-tv/1705/output/1705-audio_113352_eng=113200-video=1692000.m3u8" },
+  { id:9, name:"Independent TV", group:"General", logo:"https://ui-avatars.com/api/?name=IND&background=1a1a2e&color=a78bfa&bold=true&size=128", url:"https://owrcovcrpy.gpcdn.net/bpk-tv/1704/output/1704.m3u8" }
+];
 
-    const video       = document.getElementById('tv-player');
-    const channelList  = document.getElementById('channelList');
-    const pills        = document.getElementById('categoryPills');
-    const searchInput  = document.getElementById('searchInput');
-    const skeleton     = document.getElementById('skeletonLoader');
-    let hls, currentChannel = null;
+const videoEl = document.getElementById('tv-player');
+const catFilters = document.getElementById('cat-filters');
+const channelGrid = document.getElementById('channel-grid');
+const channelListEl = document.getElementById('channel-list');
+const searchEl = document.getElementById('search');
+let hls, activeId = null, activeFilter = 'All';
 
-    const categories = ["All", ...new Set(channels.map(c => c.group))];
+const categories = ['All', ...new Set(channels.map(c => c.group))];
 
-    /* ─── Init ─── */
-    function init() {
-        renderPills();
-        renderChannels('All', '');
-        if (channels.length) playChannel(channels[0]);
-    }
+function playChannel(ch) {
+  activeId = ch.id;
+  document.getElementById('current-name').textContent = ch.name;
+  document.getElementById('current-group').textContent = ch.group;
+  document.getElementById('current-logo').src = ch.logo;
+  document.getElementById('current-logo').alt = ch.name;
 
-    /* ─── Render Category Pills ─── */
-    function renderPills() {
-        categories.forEach(cat => {
-            const pill = document.createElement('div');
-            pill.className = 'cat-pill' + (cat === 'All' ? ' active' : '');
-            pill.textContent = cat;
-            pill.dataset.cat = cat;
-            pill.onclick = () => {
-                document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
-                pill.classList.add('active');
-                renderChannels(cat, searchInput.value.trim().toLowerCase());
-            };
-            pills.appendChild(pill);
-        });
-    }
+  document.querySelectorAll('.channel-tile, .channel-row').forEach(el => {
+    el.classList.toggle('active', parseInt(el.dataset.id) === ch.id);
+  });
 
-    /* ─── Render Channels ─── */
-    function renderChannels(category, query) {
-        let list = category === 'All' ? [...channels] : channels.filter(c => c.group === category);
-        if (query) list = list.filter(c => c.name.toLowerCase().includes(query) || c.group.toLowerCase().includes(query));
+  if (Hls.isSupported()) {
+    if (hls) hls.destroy();
+    hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+    hls.loadSource(ch.url);
+    hls.attachMedia(videoEl);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => videoEl.play().catch(() => {}));
+  } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+    videoEl.src = ch.url;
+    videoEl.play().catch(() => {});
+  }
+}
 
-        document.getElementById('channelCount').textContent = `${list.length} channel${list.length !== 1 ? 's' : ''}`;
-        channelList.innerHTML = '';
+function renderCategories() {
+  catFilters.innerHTML = '';
+  categories.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (cat === activeFilter ? ' active' : '');
+    btn.textContent = cat;
+    btn.onclick = () => {
+      activeFilter = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderGrid();
+    };
+    catFilters.appendChild(btn);
+  });
+}
 
-        if (!list.length) {
-            channelList.innerHTML = `<div class="empty-state"><i class="bi bi-search"></i><p>No channels found</p></div>`;
-            return;
-        }
+function renderGrid() {
+  const filtered = activeFilter === 'All' ? channels : channels.filter(c => c.group === activeFilter);
+  channelGrid.innerHTML = '';
+  filtered.forEach(ch => {
+    const tile = document.createElement('div');
+    tile.className = 'channel-tile' + (ch.id === activeId ? ' active' : '');
+    tile.dataset.id = ch.id;
+    tile.innerHTML = `
+      <img class="tile-logo" src="${ch.logo}" alt="${ch.name}">
+      <div class="tile-name">${ch.name}</div>
+      <div class="tile-group">${ch.group}</div>
+      <div class="tile-playing">
+        <svg viewBox="0 0 16 16"><path d="M3 2.5l10 5.5-10 5.5z"/></svg>
+      </div>`;
+    tile.onclick = () => playChannel(ch);
+    channelGrid.appendChild(tile);
+  });
+}
 
-        list.forEach(ch => {
-            const card = document.createElement('div');
-            const isActive = currentChannel && currentChannel.id === ch.id;
-            card.className = 'ch-card' + (isActive ? ' active' : '');
-            card.innerHTML = `
-                <div class="ch-indicator"></div>
-                <img class="ch-logo" src="${ch.logo}" alt="${ch.name}" loading="lazy">
-                <div class="ch-details">
-                    <p class="ch-name">${ch.name}</p>
-                    <p class="ch-group">${ch.group}</p>
-                </div>
-                <div class="ch-status">
-                    ${isActive
-                        ? `<div class="ch-playing-icon"><div class="eq-bars"><span></span><span></span><span></span><span></span></div></div>`
-                        : `<div class="ch-playing-icon"><i class="bi bi-play-fill"></i></div>`
-                    }
-                </div>
-            `;
-            card.onclick = () => playChannel(ch);
-            channelList.appendChild(card);
-        });
-    }
+function renderList(query = '') {
+  const q = query.toLowerCase();
+  const filtered = channels.filter(c =>
+    c.name.toLowerCase().includes(q) || c.group.toLowerCase().includes(q)
+  );
+  channelListEl.innerHTML = '';
+  document.getElementById('ch-count').textContent = filtered.length + ' channel' + (filtered.length !== 1 ? 's' : '');
+  filtered.forEach((ch, i) => {
+    const row = document.createElement('div');
+    row.className = 'channel-row' + (ch.id === activeId ? ' active' : '');
+    row.dataset.id = ch.id;
+    row.innerHTML = `
+      <span class="row-num">${i + 1}</span>
+      <img class="row-logo" src="${ch.logo}" alt="${ch.name}">
+      <div class="row-info">
+        <div class="row-name">${ch.name}</div>
+        <div class="row-group">${ch.group}</div>
+      </div>
+      <div class="row-active-icon">
+        <svg viewBox="0 0 10 10"><path d="M2 1.5l6 3.5-6 3.5z"/></svg>
+      </div>`;
+    row.onclick = () => { playChannel(ch); renderList(searchEl.value); };
+    channelListEl.appendChild(row);
+  });
+}
 
-    /* ─── Play Channel ─── */
-    function playChannel(channel) {
-        currentChannel = channel;
+searchEl.addEventListener('input', e => renderList(e.target.value));
 
-        document.getElementById('info-name').textContent = channel.name;
-        document.getElementById('info-category').innerHTML = `<i class="bi bi-tag-fill"></i> ${channel.group}`;
-        document.getElementById('info-logo').src = channel.logo;
-
-        skeleton.classList.remove('hidden');
-
-        const activeCat = document.querySelector('.cat-pill.active')?.dataset.cat || 'All';
-        renderChannels(activeCat, searchInput.value.trim().toLowerCase());
-
-        if (Hls.isSupported()) {
-            if (hls) hls.destroy();
-            hls = new Hls({ maxBufferLength: 30 });
-            hls.loadSource(channel.url);
-            hls.attachMedia(video);
-            hls.on(Hls.Events.MANIFEST_PARSED, () => {
-                skeleton.classList.add('hidden');
-                video.play().catch(() => {});
-            });
-            hls.on(Hls.Events.ERROR, (_, data) => {
-                if (data.fatal) {
-                    skeleton.classList.add('hidden');
-                    showToast('Stream unavailable — try another channel');
-                }
-            });
-        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-            video.src = channel.url;
-            video.onloadedmetadata = () => {
-                skeleton.classList.add('hidden');
-                video.play().catch(() => {});
-            };
-        } else {
-            skeleton.classList.add('hidden');
-            showToast('Browser does not support HLS streams');
-        }
-    }
-
-    /* ─── Search ─── */
-    searchInput.addEventListener('input', () => {
-        const cat = document.querySelector('.cat-pill.active')?.dataset.cat || 'All';
-        renderChannels(cat, searchInput.value.trim().toLowerCase());
-    });
-
-    /* ─── Navbar Scroll ─── */
-    window.addEventListener('scroll', () => {
-        document.querySelector('.navbar-premium').classList.toggle('scrolled', window.scrollY > 10);
-    });
-
-    /* ─── Fullscreen ─── */
-    function toggleFullscreen() {
-        const el = document.getElementById('playerWrapper');
-        if (!document.fullscreenElement) {
-            el.requestFullscreen?.() || el.webkitRequestFullscreen?.();
-        } else {
-            document.exitFullscreen?.() || document.webkitExitFullscreen?.();
-        }
-    }
-
-    /* ─── Copy URL ─── */
-    function copyStreamURL() {
-        if (!currentChannel) return;
-        navigator.clipboard?.writeText(currentChannel.url).then(() => showToast('Stream URL copied to clipboard'));
-    }
-
-    /* ─── Toast ─── */
-    function showToast(msg) {
-        const t = document.getElementById('toastMsg');
-        document.getElementById('toastText').textContent = msg;
-        t.classList.add('show');
-        setTimeout(() => t.classList.remove('show'), 2800);
-    }
-
-    /* ─── Keyboard Shortcuts ─── */
-    document.addEventListener('keydown', e => {
-        if (e.target.tagName === 'INPUT') return;
-        const idx = channels.findIndex(c => currentChannel && c.id === c.id);
-        if (e.key === 'ArrowDown' || e.key === 'j') {
-            e.preventDefault();
-            const next = (idx + 1) % channels.length;
-            playChannel(channels[next]);
-        } else if (e.key === 'ArrowUp' || e.key === 'k') {
-            e.preventDefault();
-            const prev = (idx - 1 + channels.length) % channels.length;
-            playChannel(channels[prev]);
-        } else if (e.key === 'f') {
-            toggleFullscreen();
-        } else if (e.key === ' ') {
-            e.preventDefault();
-            video.paused ? video.play() : video.pause();
-        }
-    });
-
-    init();
+renderCategories();
+renderGrid();
+renderList();
+if (channels.length) playChannel(channels[0]);
 </script>
 </body>
 </html>
