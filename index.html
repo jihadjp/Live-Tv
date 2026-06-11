@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live TV Portal</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #121212;
+            color: #ffffff;
+        }
+        .navbar {
+            background-color: #1f1f1f !important;
+            border-bottom: 1px solid #333;
+        }
+        .video-container {
+            width: 100%;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            aspect-ratio: 16/9;
+            position: relative;
+        }
+        video {
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+        .channel-list {
+            height: calc(100vh - 180px);
+            overflow-y: auto;
+        }
+        .channel-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        .channel-list::-webkit-scrollbar-thumb {
+            background-color: #444;
+            border-radius: 4px;
+        }
+        .channel-card {
+            background-color: #1f1f1f;
+            border: 1px solid #333;
+            transition: transform 0.2s, background-color 0.2s;
+            cursor: pointer;
+        }
+        .channel-card:hover, .channel-card.active {
+            background-color: #2c2c2c;
+            border-color: #0d6efd;
+            transform: translateY(-2px);
+        }
+        .channel-logo {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            background: #fff;
+            border-radius: 4px;
+            padding: 2px;
+        }
+        .category-badge {
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark sticky-top">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1 fw-bold text-primary">Live<span class="text-white">TV</span></span>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-3">
+        <div class="row">
+            <div class="col-lg-8 mb-4">
+                <div class="video-container">
+                    <video id="tv-player" controls autoplay></video>
+                </div>
+                <div class="mt-3">
+                    <h3 id="current-channel-name" class="fw-bold">Select a Channel</h3>
+                    <p id="current-channel-category" class="text-muted">Loading streams...</p>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Channels</h5>
+                </div>
+                
+                <div class="mb-3 d-flex flex-wrap gap-2" id="category-filters">
+                    </div>
+
+                <div class="channel-list pe-2" id="channel-container">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Formatted channel data from your M3U list
+        const channels = [
+            { id: 1, name: "Speed Sports 1", group: "Sports", logo: "https://s3.aynaott.com/storage/06f5b193bfa4d31310ee934eb3c2222e", url: "https://linear-599.frequency.stream/dist/stirr/599/hls/master/playlist.m3u8" },
+            { id: 2, name: "BTV Chattogram (480p)", group: "General", logo: "https://ui-avatars.com/api/?name=BTV&background=0D8ABC&color=fff", url: "https://tvsen6.aynaott.com/btvctg/index.m3u8" },
+            { id: 3, name: "PTV Sports HD", group: "FIFA World Cup 2026", logo: "https://ui-avatars.com/api/?name=PTV&background=0D8ABC&color=fff", url: "https://tvsen5.aynaott.com/PtvSports/tracks-v1a1/mono.ts.m3u8" },
+            { id: 4, name: "T Sports HD", group: "FIFA World Cup 2026", logo: "https://ui-avatars.com/api/?name=TS&background=0D8ABC&color=fff", url: "http://103.151.61.12/T-Sports.kutta/video.m3u8" },
+            { id: 5, name: "Somoy TV", group: "FIFA World Cup 2026", logo: "https://ui-avatars.com/api/?name=STV&background=0D8ABC&color=fff", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1702/output/1702-audio_113322_eng=113200-video=2202800.m3u8" },
+            { id: 6, name: "A Sports HD", group: "Cricket", logo: "https://ui-avatars.com/api/?name=AS&background=0D8ABC&color=fff", url: "https://tvsen6.aynaott.com/asports/tracks-v1a1/mono.ts.m3u8" },
+            { id: 7, name: "Bein Sports 1", group: "Football", logo: "https://ui-avatars.com/api/?name=Bein&background=0D8ABC&color=fff", url: "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg02873-kravemedia-mtrspt1-distrotv/playlist.m3u8" },
+            { id: 8, name: "Ekattor HD 71", group: "Bangladeshi", logo: "https://ui-avatars.com/api/?name=71&background=0D8ABC&color=fff", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1705/output/1705-audio_113352_eng=113200-video=1692000.m3u8" },
+            { id: 9, name: "Independent TV (1080p)", group: "General", logo: "https://ui-avatars.com/api/?name=IND&background=0D8ABC&color=fff", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1704/output/1704.m3u8" }
+        ];
+
+        const videoElement = document.getElementById('tv-player');
+        const channelContainer = document.getElementById('channel-container');
+        const categoryFilters = document.getElementById('category-filters');
+        let hls;
+
+        // Extract unique categories (changed 'Unknown' to 'General' in data for better UX)
+        const categories = ["All", ...new Set(channels.map(c => c.group))];
+
+        // Initialize App
+        function init() {
+            renderCategories();
+            renderChannels('All');
+            // Autoplay the first channel
+            if(channels.length > 0) playChannel(channels[0]);
+        }
+
+        // Render Category Buttons
+        function renderCategories() {
+            categories.forEach(category => {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-sm btn-outline-primary rounded-pill';
+                if(category === 'All') btn.classList.add('active');
+                btn.textContent = category;
+                btn.onclick = (e) => {
+                    // Handle active state
+                    document.querySelectorAll('#category-filters button').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    renderChannels(category);
+                };
+                categoryFilters.appendChild(btn);
+            });
+        }
+
+        // Render Channel List based on Category
+        function renderChannels(filterCategory) {
+            channelContainer.innerHTML = '';
+            const filteredChannels = filterCategory === 'All' 
+                ? channels 
+                : channels.filter(c => c.group === filterCategory);
+
+            filteredChannels.forEach(channel => {
+                const card = document.createElement('div');
+                card.className = 'card channel-card mb-2 text-white';
+                card.innerHTML = `
+                    <div class="card-body p-2 d-flex align-items-center">
+                        <img src="${channel.logo}" alt="${channel.name}" class="channel-logo me-3">
+                        <div>
+                            <h6 class="mb-0 fw-bold">${channel.name}</h6>
+                            <span class="badge bg-secondary category-badge mt-1">${channel.group}</span>
+                        </div>
+                    </div>
+                `;
+                card.onclick = () => playChannel(channel, card);
+                channelContainer.appendChild(card);
+            });
+        }
+
+        // Play Video using HLS.js
+        function playChannel(channel, cardElement = null) {
+            // Update UI text
+            document.getElementById('current-channel-name').textContent = channel.name;
+            document.getElementById('current-channel-category').textContent = `Category: ${channel.group}`;
+
+            // Highlight active card
+            if (cardElement) {
+                document.querySelectorAll('.channel-card').forEach(c => c.classList.remove('active'));
+                cardElement.classList.add('active');
+            }
+
+            // HLS Streaming Logic
+            if (Hls.isSupported()) {
+                if (hls) hls.destroy(); // Destroy previous instance
+                hls = new Hls();
+                hls.loadSource(channel.url);
+                hls.attachMedia(videoElement);
+                hls.on(Hls.Events.MANIFEST_PARSED, function() {
+                    videoElement.play().catch(e => console.log("Autoplay prevented:", e));
+                });
+            } else if (videoElement.canPlayType('application/vnd.apple.mpegurl')) {
+                // Native support (Safari)
+                videoElement.src = channel.url;
+                videoElement.addEventListener('loadedmetadata', function() {
+                    videoElement.play();
+                });
+            } else {
+                alert("Your browser does not support playing this video stream.");
+            }
+        }
+
+        // Run application
+        init();
+    </script>
+</body>
+</html>
